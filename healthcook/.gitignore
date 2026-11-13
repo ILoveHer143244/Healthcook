@@ -1,0 +1,30 @@
+# secrets
+.env
+*.env.local
+
+# node
+node_modules/
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins*
+app/.packages
+
+# dataset and big files (keep photos in Google Drive / CVAT, not GitHub)
+dataset/raw_images/
+dataset/cvat_exports/
+dataset/yolo/
+ml-service/runs/
+ml-service/detection/models/*.pt
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db

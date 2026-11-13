@@ -1,0 +1,11 @@
+# Edit paths to match where your dataset lives (Colab: /content/drive/MyDrive/healthcook/dataset/yolo)
+path: ../../../dataset/yolo
+train: images/train
+val: images/val
+test: images/test
+
+# Same order as classes.txt
+names:
+  0: onion
+  1: garlic
+  2: tomato

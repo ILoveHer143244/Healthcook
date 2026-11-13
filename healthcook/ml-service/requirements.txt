@@ -1,0 +1,6 @@
+flask>=3.0
+pillow>=10.0
+ultralytics>=8.3        # YOLOv8 (detection)
+scikit-learn>=1.4       # similarity ranking, clustering
+numpy>=1.26
+pandas>=2.0             # evaluation scripts (precision@k)

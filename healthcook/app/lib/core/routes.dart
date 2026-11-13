@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'app_shell.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
+import '../screens/auth/onboarding_conditions_screen.dart';
+import '../screens/auth/onboarding_allergies_screen.dart';
+import '../screens/auth/onboarding_preferences_screen.dart';
+import '../screens/auth/consent_screen.dart';
+import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/change_password_screen.dart';
+import '../screens/auth/terms_privacy_screen.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/scan/scan_screen.dart';
+import '../screens/scan/scanning_screen.dart';
+import '../screens/scan/detected_ingredients_screen.dart';
+import '../screens/scan/recipe_matches_screen.dart';
+import '../screens/recipes/recipe_library_screen.dart';
+import '../screens/recipes/recipe_detail_screen.dart';
+import '../screens/recipes/saved_recipes_screen.dart';
+import '../screens/recipes/ingredient_detail_screen.dart';
+import '../screens/meal_planner/meal_planner_screen.dart';
+import '../screens/meal_planner/shopping_list_screen.dart';
+import '../screens/wellness/wellness_guide_screen.dart';
+import '../screens/wellness/organ_detail_screen.dart';
+import '../screens/wellness/condition_detail_screen.dart';
+import '../screens/profile/profile_screen.dart';
+import '../screens/profile/profile_health_screen.dart';
+import '../screens/profile/privacy_security_screen.dart';
+import '../screens/profile/help_support_screen.dart';
+import '../screens/admin/admin_login_screen.dart';
+import '../screens/admin/admin_dashboard_screen.dart';
+import '../screens/admin/admin_users_screen.dart';
+import '../screens/admin/admin_staff_screen.dart';
+import '../screens/admin/admin_add_staff_screen.dart';
+import '../screens/admin/admin_recipes_screen.dart';
+import '../screens/admin/admin_recipe_form_screen.dart';
+import '../screens/admin/admin_ingredients_screen.dart';
+import '../screens/admin/admin_wellness_screen.dart';
+import '../screens/admin/admin_review_queue_screen.dart';
+import '../screens/admin/admin_analytics_screen.dart';
+import '../screens/admin/admin_logs_screen.dart';
+import '../screens/admin/admin_settings_screen.dart';
+
+class Routes {
+  /// Main screen with the bottom navigation (after login).
+  static const shell = '/app';
+  static const login = '/login';
+  static const register = '/register';
+  static const onboardingConditions = '/onboarding-conditions';
+  static const onboardingAllergies = '/onboarding-allergies';
+  static const onboardingPreferences = '/onboarding-preferences';
+  static const consent = '/consent';
+  static const forgotPassword = '/forgot-password';
+  static const changePassword = '/change-password';
+  static const termsPrivacy = '/terms-privacy';
+  static const home = '/home';
+  static const scan = '/scan';
+  static const scanning = '/scanning';
+  static const detectedIngredients = '/detected-ingredients';
+  static const recipeMatches = '/recipe-matches';
+  static const recipeLibrary = '/recipe-library';
+  static const recipeDetail = '/recipe-detail';
+  static const savedRecipes = '/saved-recipes';
+  static const ingredientDetail = '/ingredient-detail';
+  static const mealPlanner = '/meal-planner';
+  static const shoppingList = '/shopping-list';
+  static const wellnessGuide = '/wellness-guide';
+  static const organDetail = '/organ-detail';
+  static const conditionDetail = '/condition-detail';
+  static const profile = '/profile';
+  static const profileHealth = '/profile-health';
+  static const privacySecurity = '/privacy-security';
+  static const helpSupport = '/help-support';
+  static const adminLogin = '/admin-login';
+  static const adminDashboard = '/admin-dashboard';
+  static const adminUsers = '/admin-users';
+  static const adminStaff = '/admin-staff';
+  static const adminAddStaff = '/admin-add-staff';
+  static const adminRecipes = '/admin-recipes';
+  static const adminRecipeForm = '/admin-recipe-form';
+  static const adminIngredients = '/admin-ingredients';
+  static const adminWellness = '/admin-wellness';
+  static const adminReviewQueue = '/admin-review-queue';
+  static const adminAnalytics = '/admin-analytics';
+  static const adminLogs = '/admin-logs';
+  static const adminSettings = '/admin-settings';
+
+  static final Map<String, WidgetBuilder> table = {
+    shell: (_) => const AppShell(),
+    login: (_) => const LoginScreen(),
+    register: (_) => const RegisterScreen(),
+    onboardingConditions: (_) => const OnboardingConditionsScreen(),
+    onboardingAllergies: (_) => const OnboardingAllergiesScreen(),
+    onboardingPreferences: (_) => const OnboardingPreferencesScreen(),
+    consent: (_) => const ConsentScreen(),
+    forgotPassword: (_) => const ForgotPasswordScreen(),
+    changePassword: (_) => const ChangePasswordScreen(),
+    termsPrivacy: (_) => const TermsPrivacyScreen(),
+    home: (_) => const HomeScreen(),
+    scan: (_) => const ScanScreen(),
+    scanning: (_) => const ScanningScreen(),
+    detectedIngredients: (_) => const DetectedIngredientsScreen(),
+    recipeMatches: (_) => const RecipeMatchesScreen(),
+    recipeLibrary: (_) => const RecipeLibraryScreen(),
+    recipeDetail: (_) => const RecipeDetailScreen(),
+    savedRecipes: (_) => const SavedRecipesScreen(),
+    ingredientDetail: (_) => const IngredientDetailScreen(),
+    mealPlanner: (_) => const MealPlannerScreen(),
+    shoppingList: (_) => const ShoppingListScreen(),
+    wellnessGuide: (_) => const WellnessGuideScreen(),
+    organDetail: (_) => const OrganDetailScreen(),
+    conditionDetail: (_) => const ConditionDetailScreen(),
+    profile: (_) => const ProfileScreen(),
+    profileHealth: (_) => const ProfileHealthScreen(),
+    privacySecurity: (_) => const PrivacySecurityScreen(),
+    helpSupport: (_) => const HelpSupportScreen(),
+    adminLogin: (_) => const AdminLoginScreen(),
+    adminDashboard: (_) => const AdminDashboardScreen(),
+    adminUsers: (_) => const AdminUsersScreen(),
+    adminStaff: (_) => const AdminStaffScreen(),
+    adminAddStaff: (_) => const AdminAddStaffScreen(),
+    adminRecipes: (_) => const AdminRecipesScreen(),
+    adminRecipeForm: (_) => const AdminRecipeFormScreen(),
+    adminIngredients: (_) => const AdminIngredientsScreen(),
+    adminWellness: (_) => const AdminWellnessScreen(),
+    adminReviewQueue: (_) => const AdminReviewQueueScreen(),
+    adminAnalytics: (_) => const AdminAnalyticsScreen(),
+    adminLogs: (_) => const AdminLogsScreen(),
+    adminSettings: (_) => const AdminSettingsScreen(),
+  };
+}
