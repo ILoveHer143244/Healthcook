@@ -23,6 +23,8 @@ import '../screens/meal_planner/shopping_list_screen.dart';
 import '../screens/wellness/wellness_guide_screen.dart';
 import '../screens/wellness/organ_detail_screen.dart';
 import '../screens/wellness/condition_detail_screen.dart';
+import '../screens/wellness/health_category_screen.dart';
+import '../screens/wellness/wellness_food_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/profile_health_screen.dart';
 import '../screens/profile/privacy_security_screen.dart';
@@ -67,6 +69,8 @@ class Routes {
   static const wellnessGuide = '/wellness-guide';
   static const organDetail = '/organ-detail';
   static const conditionDetail = '/condition-detail';
+  static const healthCategory = '/health-category';
+  static const wellnessFood = '/wellness-food';
   static const profile = '/profile';
   static const profileHealth = '/profile-health';
   static const privacySecurity = '/privacy-security';
@@ -110,6 +114,8 @@ class Routes {
     wellnessGuide: (_) => const WellnessGuideScreen(),
     organDetail: (_) => const OrganDetailScreen(),
     conditionDetail: (_) => const ConditionDetailScreen(),
+    healthCategory: (_) => const HealthCategoryScreen(),
+    wellnessFood: (_) => const WellnessFoodScreen(),
     profile: (_) => const ProfileScreen(),
     profileHealth: (_) => const ProfileHealthScreen(),
     privacySecurity: (_) => const PrivacySecurityScreen(),

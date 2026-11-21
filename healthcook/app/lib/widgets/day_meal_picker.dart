@@ -8,7 +8,7 @@ const List<String> _meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 /// Bottom sheet used by "Add to meal plan".
 /// Returns { 'dayOfWeek': 0-6, 'mealType': 'breakfast' | ... } or null if closed.
 Future<Map<String, Object>?> showDayMealPicker(BuildContext context) {
-  int day = 0;
+  int day = DateTime.now().weekday - 1; // starts on today, like the Meal Planner
   String meal = _meals.first;
 
   return showModalBottomSheet<Map<String, Object>>(

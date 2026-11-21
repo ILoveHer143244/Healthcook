@@ -1,20 +1,31 @@
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 
-/// Show on Home, Wellness pages, and recipe warnings.
+/// Yellow "Disclaimer" box. Show it on Home, the Wellness pages, and recipe warnings.
 class DisclaimerBanner extends StatelessWidget {
   const DisclaimerBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBE6),
-        border: Border.all(color: const Color(0xFFD9D26B)),
-        borderRadius: BorderRadius.circular(12),
+        color: kDisclaimerBg,
+        border: Border.all(color: kDisclaimerBorder, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: const Text(
-        'This information is for general awareness only and does not replace advice from your doctor or dietitian.',
+      child: const Text.rich(
+        TextSpan(
+          style: TextStyle(color: kDisclaimerText, fontSize: 14),
+          children: [
+            TextSpan(text: 'Disclaimer: ', style: TextStyle(fontWeight: FontWeight.w600)),
+            TextSpan(
+              text: 'This information is for general awareness only and cannot replace professional '
+                  'medical advice. Please consult a doctor for diagnosis and treatment.',
+            ),
+          ],
+        ),
       ),
     );
   }
