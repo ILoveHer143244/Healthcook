@@ -30,7 +30,7 @@ class _OnboardingConditionsScreenState extends State<OnboardingConditionsScreen>
     'Stroke',
     'None',
   ];
-  final Set<String> _selected = {};
+  Set<String> get _selected => SignUpChoices.conditions; // kept while moving between the screens
 
   void _next() => Navigator.pushNamed(context, Routes.onboardingAllergies);
 
@@ -42,7 +42,10 @@ class _OnboardingConditionsScreenState extends State<OnboardingConditionsScreen>
       options: _conditions,
       selected: _selected,
       onToggle: (c) => setState(() => _selected.contains(c) ? _selected.remove(c) : _selected.add(c)),
-      onSkip: _next,
+      onSkip: () {
+        _selected.clear(); // Skip = no choice on this step
+        _next();
+      },
       onBack: () => Navigator.pop(context),
       onContinue: _next,
     );

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// A box with a dashed rounded border (the upload area on the Scanner screen).
 class DashedBorderBox extends StatelessWidget {
-  const DashedBorderBox({super.key, required this.child, this.radius = 14, this.color = kFieldBorder});
+  const DashedBorderBox({super.key, required this.child, this.radius = 14, this.color});
 
   final Widget child;
   final double radius;
-  final Color color;
+  final Color? color; // null: kFieldBorder
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _DashedPainter(radius, color), child: child);
+    return CustomPaint(painter: _DashedPainter(radius, color ?? kFieldBorder), child: child);
   }
 }
 

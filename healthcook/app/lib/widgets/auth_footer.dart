@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/routes.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 import 'primary_button.dart';
 
 /// "──── Or Continue with ────" line.
@@ -9,11 +9,11 @@ class OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
         Expanded(child: Divider(color: kFieldBorder)),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text('Or Continue with', style: TextStyle(fontSize: 11, color: kHint)),
         ),
         Expanded(child: Divider(color: kFieldBorder)),
@@ -63,11 +63,11 @@ class SignInPrompt extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       children: [
-        const Text('Already have an account? ',
+        Text('Already have an account? ',
             style: TextStyle(fontSize: 15, color: kTextGrey, fontWeight: FontWeight.w500)),
         GestureDetector(
           onTap: () => Navigator.pushNamedAndRemoveUntil(context, Routes.login, (_) => false),
-          child: const Text('Sign in',
+          child: Text('Sign in',
               style: TextStyle(fontSize: 15, color: kGreenText, fontWeight: FontWeight.w600)),
         ),
       ],
@@ -83,16 +83,16 @@ class TermsNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void openTerms() => Navigator.pushNamed(context, Routes.termsPrivacy);
-    const small = TextStyle(fontSize: 11, color: kTextDark);
-    const link = TextStyle(fontSize: 11, color: kTextDark, decoration: TextDecoration.underline);
+    final small = TextStyle(fontSize: 11, color: kTextDark);
+    final link = TextStyle(fontSize: 11, color: kTextDark, decoration: TextDecoration.underline);
 
     return Wrap(
       alignment: WrapAlignment.center,
       children: [
-        const Text('By creating an account you agree to our ', style: small),
-        GestureDetector(onTap: openTerms, child: const Text('Terms of Service', style: link)),
-        const Text(' and ', style: small),
-        GestureDetector(onTap: openTerms, child: const Text('Privacy Policy', style: link)),
+        Text('By creating an account you agree to our ', style: small),
+        GestureDetector(onTap: openTerms, child: Text('Terms of Service', style: link)),
+        Text(' and ', style: small),
+        GestureDetector(onTap: openTerms, child: Text('Privacy Policy', style: link)),
       ],
     );
   }

@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/ingredient.dart';
 import '../../models/recipe.dart';
 import '../../services/dummy_data.dart';
+import '../../services/healthcook_api.dart';
+import '../../services/session.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/back_link.dart';
+import '../../widgets/load_state.dart';
 import '../../widgets/recipe_card.dart';
 
 /// Figma "Recipe": search, filters, Popular Ingredients, and the recipe list.
 /// Tap an ingredient -> Ingredient Information. Tap a recipe -> Recipe detail.
+/// The recipes come from the backend with this user's warnings (GET /api/recipes); search and filters
+/// work on the phone. The Popular Ingredients are still sample data (no ingredient pages in the backend yet).
 class RecipeLibraryScreen extends StatefulWidget {
   const RecipeLibraryScreen({super.key});
 
@@ -23,19 +28,46 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
   String? _dietType;
   String? _sortBy;
   bool _showAllIngredients = false;
+  late Future<List<Recipe>> _all;
+  int _loadedFor = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    Session.instance.addListener(_onSession);
+  }
+
+  @override
+  void dispose() {
+    Session.instance.removeListener(_onSession);
+    super.dispose();
+  }
+
+  void _load() {
+    _loadedFor = Session.instance.healthVersion;
+    _all = HealthCookApi.instance.recipes();
+  }
+
+  void _onSession() {
+    if (Session.instance.healthVersion != _loadedFor) setState(_load);
+  }
+
+  /// "Low-Sodium" (computed label) and "Low Sodium" (filter) are the same thing.
+  static String _norm(String s) => s.toLowerCase().replaceAll('-', ' ');
 
   static const _foodTypes = ['Main dish', 'Breakfast'];
   static const _dietTypes = ['Vegetarian', 'Low Carb', 'Low Sodium', 'High Protein', 'High Fiber', 'Gluten Free'];
   static const _sortOptions = ['Best match', 'Lowest calories', 'Quickest'];
 
-  List<Recipe> get _recipes {
+  List<Recipe> _filter(List<Recipe> all) {
     final query = _search.trim().toLowerCase();
-    final list = DummyData.recipes.where((r) {
+    final list = all.where((r) {
       final matchesSearch = query.isEmpty ||
           r.name.toLowerCase().contains(query) ||
           r.ingredients.any((i) => i.toLowerCase().contains(query));
       final matchesFood = _foodType == null || r.course == _foodType;
-      final matchesDiet = _dietType == null || r.labels.contains(_dietType);
+      final matchesDiet = _dietType == null || r.labels.any((l) => _norm(l) == _norm(_dietType!));
       return matchesSearch && matchesFood && matchesDiet;
     }).toList();
     switch (_sortBy) {
@@ -43,8 +75,8 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
         list.sort((a, b) => a.calories.compareTo(b.calories));
       case 'Quickest':
         list.sort((a, b) => a.prepMinutes.compareTo(b.prepMinutes));
-      default:
-        list.sort((a, b) => b.matchPercent.compareTo(a.matchPercent));
+      default: // Best match: recipes that suit the user first
+        list.sort((a, b) => a.isFlagged == b.isFlagged ? b.matchPercent.compareTo(a.matchPercent) : (a.isFlagged ? 1 : -1));
     }
     return list;
   }
@@ -53,38 +85,37 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
   Widget build(BuildContext context) {
     final popular = DummyData.ingredientsNamed(DummyData.popularIngredientNames);
     final ingredients = _showAllIngredients ? DummyData.ingredients : popular.take(4).toList();
-    final recipes = _recipes;
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: kPageGradient),
+        decoration: BoxDecoration(gradient: kPageGradient),
         child: SafeArea(
           bottom: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             children: [
-              const Text('Recipe Library',
+              Text('Recipe Library',
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: kTextDark)),
-              const Text('Discover healthy recipes tailored to your Health Conditions and Allergies.',
+              Text('Discover healthy recipes tailored to your Health Conditions and Allergies.',
                   style: TextStyle(fontSize: 12, color: kTextGrey)),
               const SizedBox(height: 14),
               TextField(
                 onChanged: (v) => setState(() => _search = v),
                 decoration: InputDecoration(
                   hintText: 'Search recipes, ingredients',
-                  hintStyle: const TextStyle(color: kHint),
+                  hintStyle: TextStyle(color: kHint),
                   prefixIcon: const Icon(Icons.search),
                   isDense: true,
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: kSurface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: kFieldBorder),
+                    borderSide: BorderSide(color: kFieldBorder),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: kGreen, width: 1.5),
+                    borderSide: BorderSide(color: kGreen, width: 1.5),
                   ),
                 ),
               ),
@@ -137,21 +168,34 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
                 children: [for (final i in ingredients) IngredientTile(ingredient: i)],
               ),
               const SizedBox(height: 20),
-              Text(
-                'Found ${recipes.length} recipes · Red badge = not recommended for ${DummyData.diabetes.name}',
-                style: const TextStyle(fontSize: 12, color: kTextDark),
+              FutureBuilder<List<Recipe>>(
+                future: _all,
+                builder: (context, snap) {
+                  if (snap.hasError) return ErrorView(message: snap.error.toString(), onRetry: () => setState(_load));
+                  if (!snap.hasData) return const LoadingView();
+                  final recipes = _filter(snap.data!);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Found ${recipes.length} recipes · Red badge = not recommended for you',
+                        style: TextStyle(fontSize: 12, color: kTextDark),
+                      ),
+                      const SizedBox(height: 12),
+                      for (final r in recipes) ...[
+                        RecipeCard(
+                          recipe: r,
+                          showMatch: r.matchPercent > 0, // match % only exists after a scan
+                          showNutrition: true,
+                          showDot: true,
+                          onTap: () => Navigator.pushNamed(context, Routes.recipeDetail, arguments: r),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 12),
-              for (final r in recipes) ...[
-                RecipeCard(
-                  recipe: r,
-                  showMatch: true,
-                  showNutrition: true,
-                  showDot: true,
-                  onTap: () => Navigator.pushNamed(context, Routes.recipeDetail, arguments: r),
-                ),
-                const SizedBox(height: 16),
-              ],
             ],
           ),
         ),
@@ -223,7 +267,7 @@ class _FilterButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: value == null ? Colors.white : kMint,
+          color: value == null ? kSurface : kMint,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: kFieldBorder),
         ),

@@ -1,0 +1,140 @@
+name,category,input_mode,animal_source,allergens,yolo_class
+onion,vegetables,detect,none,,onion
+garlic,vegetables,detect,none,,garlic
+tomato,vegetables,detect,none,,tomato
+eggplant,vegetables,detect,none,,eggplant
+pechay,vegetables,detect,none,,pechay
+cabbage,vegetables,detect,none,,cabbage
+carrot,vegetables,detect,none,,carrot
+potato,vegetables,detect,none,,potato
+sitaw (string beans),vegetables,detect,none,,sitaw
+okra,vegetables,detect,none,,okra
+kalabasa (squash),vegetables,detect,none,,kalabasa
+sayote (chayote),vegetables,detect,none,,sayote
+ampalaya (bitter gourd),vegetables,detect,none,,ampalaya
+upo (bottle gourd),vegetables,detect,none,,upo
+sigarilyas (winged bean),vegetables,detect,none,,sigarilyas
+labanos (radish),vegetables,detect,none,,labanos
+kangkong (water spinach),vegetables,detect,none,,kangkong
+malunggay leaves,vegetables,detect,none,,malunggay_leaves
+bell pepper,vegetables,detect,none,,bell_pepper
+siling haba (long green chili),vegetables,detect,none,,siling_haba
+siling labuyo (bird's eye chili),vegetables,detect,none,,siling_labuyo
+ginger,vegetables,detect,none,,ginger
+green onion / scallion,vegetables,detect,none,,green_onion
+celery,vegetables,detect,none,,celery
+green papaya,vegetables,detect,none,,green_papaya
+puso ng saging (banana blossom),vegetables,detect,none,,puso_ng_saging
+corn,vegetables,detect,none,,corn
+cucumber,vegetables,detect,none,,cucumber
+lettuce,vegetables,detect,none,,lettuce
+mustasa (mustard greens),vegetables,detect,none,,mustasa
+gabi (taro),vegetables,detect,none,,gabi
+kamoteng kahoy (cassava),vegetables,detect,none,,kamoteng_kahoy
+kamote (sweet potato),vegetables,detect,none,,kamote
+singkamas (jicama),vegetables,detect,none,,singkamas
+labong (bamboo shoots),vegetables,detect,none,,labong
+alugbati (Malabar spinach),vegetables,detect,none,,alugbati
+saluyot (jute leaves),vegetables,detect,none,,saluyot
+banana (saba),fruits,detect,none,,banana_saba
+banana (lakatan),fruits,detect,none,,banana_lakatan
+mango,fruits,detect,none,,mango
+calamansi,fruits,detect,none,,calamansi
+lemon,fruits,detect,none,,lemon
+pineapple,fruits,detect,none,,pineapple
+papaya (ripe),fruits,detect,none,,papaya_ripe
+guava,fruits,detect,none,,guava
+coconut,fruits,detect,none,,coconut
+lanzones,fruits,detect,none,,lanzones
+rambutan,fruits,detect,none,,rambutan
+langka (jackfruit),fruits,detect,none,,langka
+kaimito (star apple),fruits,detect,none,,kaimito
+watermelon,fruits,detect,none,,watermelon
+melon,fruits,detect,none,,melon
+dalandan,fruits,detect,none,,dalandan
+santol,fruits,detect,none,,santol
+chico,fruits,detect,none,,chico
+durian,fruits,detect,none,,durian
+avocado,fruits,detect,none,,avocado
+sampalok (tamarind),fruits,detect,none,,sampalok
+chicken (whole),meat_poultry,detect,meat,,chicken_whole
+chicken breast,meat_poultry,detect,meat,,chicken_breast
+chicken thigh,meat_poultry,detect,meat,,chicken_thigh
+chicken feet,meat_poultry,detect,meat,,chicken_feet
+pork belly (liempo),meat_poultry,detect,meat,,pork_belly
+pork ribs,meat_poultry,detect,meat,,pork_ribs
+ground pork,meat_poultry,checklist,meat,,ground_pork
+beef (cubed),meat_poultry,detect,meat,,beef_cubed
+ground beef,meat_poultry,checklist,meat,,ground_beef
+beef shank,meat_poultry,detect,meat,,beef_shank
+oxtail,meat_poultry,detect,meat,,oxtail
+pork liver,meat_poultry,detect,meat,,pork_liver
+pork blood,meat_poultry,checklist,meat,,pork_blood
+goat meat,meat_poultry,detect,meat,,goat_meat
+tilapia,seafood,detect,seafood,fish,tilapia
+bangus (milkfish),seafood,detect,seafood,fish,bangus
+galunggong,seafood,detect,seafood,fish,galunggong
+tuna,seafood,detect,seafood,fish,tuna
+shrimp,seafood,detect,seafood,crustacean,shrimp
+squid,seafood,detect,seafood,mollusc,squid
+crab (alimango),seafood,detect,seafood,crustacean,crab_alimango
+crab (alimasag),seafood,detect,seafood,crustacean,crab_alimasag
+mussels (tahong),seafood,detect,seafood,mollusc,mussels_tahong
+oyster (talaba),seafood,detect,seafood,mollusc,oyster_talaba
+clams (halaan),seafood,detect,seafood,mollusc,clams_halaan
+dried fish (tuyo/daing),seafood,detect,seafood,fish,dried_fish
+white rice,rice_grains_noodles,checklist,none,,white_rice
+malagkit (glutinous rice),rice_grains_noodles,checklist,none,,malagkit
+brown rice,rice_grains_noodles,checklist,none,,brown_rice
+oats / oatmeal,rice_grains_noodles,checklist,none,,oats
+flour,rice_grains_noodles,checklist,none,wheat/gluten,flour
+cornstarch (gawgaw),rice_grains_noodles,checklist,none,,cornstarch
+bread crumbs,rice_grains_noodles,checklist,none,wheat/gluten,bread_crumbs
+bihon (rice noodles),rice_grains_noodles,checklist,none,,bihon
+sotanghon (glass noodles),rice_grains_noodles,checklist,none,,sotanghon
+miki (egg noodles),rice_grains_noodles,checklist,egg,egg;wheat/gluten,miki
+"canton (egg noodle, dried)",rice_grains_noodles,checklist,egg,egg;wheat/gluten,canton
+pandesal,rice_grains_noodles,detect,none,wheat/gluten;milk,pandesal
+salt,spices_dry_seasonings,checklist,none,,salt
+ground pepper,spices_dry_seasonings,checklist,none,,ground_pepper
+whole peppercorn,spices_dry_seasonings,checklist,none,,whole_peppercorn
+laurel / bay leaf,spices_dry_seasonings,checklist,none,,laurel_bay_leaf
+turmeric,spices_dry_seasonings,checklist,none,,turmeric
+achuete (annatto seeds),spices_dry_seasonings,checklist,none,,achuete
+star anise,spices_dry_seasonings,checklist,none,,star_anise
+cumin,spices_dry_seasonings,checklist,none,,cumin
+paprika,spices_dry_seasonings,checklist,none,,paprika
+chili flakes,spices_dry_seasonings,checklist,none,,chili_flakes
+soy sauce (toyo),sauces_condiments_liquids,checklist,none,soy;wheat/gluten,soy_sauce
+vinegar (suka),sauces_condiments_liquids,checklist,none,,vinegar
+fish sauce (patis),sauces_condiments_liquids,checklist,seafood,fish,fish_sauce
+bagoong alamang (shrimp paste),sauces_condiments_liquids,checklist,seafood,crustacean,bagoong_alamang
+bagoong isda (fermented fish),sauces_condiments_liquids,checklist,seafood,fish,bagoong_isda
+oyster sauce,sauces_condiments_liquids,checklist,seafood,mollusc;soy;wheat/gluten,oyster_sauce
+banana ketchup,sauces_condiments_liquids,checklist,none,,banana_ketchup
+cooking oil,sauces_condiments_liquids,checklist,none,,cooking_oil
+gata (coconut milk),sauces_condiments_liquids,checklist,none,,gata
+peanut butter,sauces_condiments_liquids,checklist,none,peanut,peanut_butter
+tomato sauce,sauces_condiments_liquids,checklist,none,,tomato_sauce
+tomato paste,sauces_condiments_liquids,checklist,none,,tomato_paste
+egg,dairy_eggs,detect,egg,egg,egg
+milk,dairy_eggs,checklist,dairy,milk,milk
+condensed milk,dairy_eggs,checklist,dairy,milk,condensed_milk
+evaporated milk,dairy_eggs,checklist,dairy,milk,evaporated_milk
+cheese,dairy_eggs,checklist,dairy,milk,cheese
+butter,dairy_eggs,checklist,dairy,milk,butter
+salmon fillet,seafood,checklist,seafood,fish,
+asparagus,vegetables,checklist,none,,
+red onion,vegetables,checklist,none,,
+olive oil,sauces_condiments_liquids,checklist,none,,
+ground chicken,meat_poultry,checklist,meat,,
+low-sodium soy sauce,sauces_condiments_liquids,checklist,none,soy;wheat/gluten,
+mixed berries,fruits,checklist,none,,
+greek yogurt,dairy_eggs,checklist,dairy,milk,
+chia seeds,rice_grains_noodles,checklist,none,,
+quinoa,rice_grains_noodles,checklist,none,,
+chickpeas,vegetables,checklist,none,,
+lemongrass (tanglad),vegetables,checklist,none,,
+cocoa powder,spices_dry_seasonings,checklist,none,,
+low-fat milk,dairy_eggs,checklist,dairy,milk,
+brown sugar,spices_dry_seasonings,checklist,none,,

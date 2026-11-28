@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// The mint-bordered card on the onboarding screens: a 2-column grid of options the user
 /// can tap to select (more than one allowed), with "Skip" and the "< 1 2 >" pager at the bottom.
@@ -49,7 +49,7 @@ class _SelectionCardState extends State<SelectionCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.caption, style: const TextStyle(fontSize: 11, color: kTextGrey)),
+          Text(widget.caption, style: TextStyle(fontSize: 11, color: kTextGrey)),
           const SizedBox(height: 12),
           GridView.count(
             crossAxisCount: 2,
@@ -96,7 +96,7 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(10);
     return Material(
-      color: selected ? kMint : Colors.white,
+      color: selected ? kMint : kSurface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -112,7 +112,7 @@ class _OptionTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kTextDark),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: kTextDark),
           ),
         ),
       ),
@@ -145,7 +145,7 @@ class PageNumbers extends StatelessWidget {
                 color: i == page ? kMint : Colors.transparent,
                 borderRadius: BorderRadius.circular(3),
               ),
-              child: Text('$i', style: const TextStyle(fontSize: 14, color: kTextDark)),
+              child: Text('$i', style: TextStyle(fontSize: 14, color: kTextDark)),
             ),
           ),
         _arrow(Icons.chevron_right, page < pageCount ? () => onPageTap(page + 1) : null),

@@ -28,7 +28,7 @@ class _OnboardingAllergiesScreenState extends State<OnboardingAllergiesScreen> {
     'Sesame',
     'None',
   ];
-  final Set<String> _selected = {};
+  Set<String> get _selected => SignUpChoices.allergies; // kept while moving between the screens
 
   void _next() => Navigator.pushNamed(context, Routes.onboardingPreferences);
 
@@ -40,7 +40,10 @@ class _OnboardingAllergiesScreenState extends State<OnboardingAllergiesScreen> {
       options: _allergies,
       selected: _selected,
       onToggle: (a) => setState(() => _selected.contains(a) ? _selected.remove(a) : _selected.add(a)),
-      onSkip: _next,
+      onSkip: () {
+        _selected.clear(); // Skip = no choice on this step
+        _next();
+      },
       onBack: () => Navigator.pop(context),
       onContinue: _next,
     );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_logo.dart';
@@ -28,7 +28,7 @@ class ConditionDetailScreen extends StatelessWidget {
             const Align(alignment: Alignment.centerLeft, child: BackLink(label: 'Back')),
             const SizedBox(height: 4),
             Text(risk.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            Text('${guide.name} health risk', style: const TextStyle(fontSize: 13, color: kTextGrey)),
+            Text('${guide.name} health risk', style: TextStyle(fontSize: 13, color: kTextGrey)),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
@@ -55,10 +55,10 @@ class ConditionDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Recommended Fruits and Foods',
-                        style: TextStyle(fontSize: 16, color: Color(0xFF2E7D32))),
+                    Text('Recommended Fruits and Foods',
+                        style: TextStyle(fontSize: 16, color: pick(const Color(0xFF2E7D32), const Color(0xFF8FD694)))),
                     Text('Tap the food to see recipes and benefits for ${guide.name.toLowerCase()}',
-                        style: const TextStyle(fontSize: 11, color: kTextGrey)),
+                        style: TextStyle(fontSize: 11, color: kTextGrey)),
                   ],
                 ),
               ),

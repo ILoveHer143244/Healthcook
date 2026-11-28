@@ -6,7 +6,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "node --test",
-    "seed:super-admin": "node scripts/seed_super_admin.js"
+    "seed:super-admin": "node scripts/seed_super_admin.js",
+    "check:db": "node scripts/check_db.js",
+    "seed": "node scripts/import_recipes.js"
   },
   "dependencies": {
     "axios": "^1.7.0",

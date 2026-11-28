@@ -13,14 +13,19 @@ Ask two questions about any feature:  (1) Does it learn from data?  (2) Can the 
 ## Rule-based (backend/src/services/rules/)
 | Feature | File |
 | --- | --- |
+| Ingredient names (Ampalaya / bitter gourd / Eggs -> database name) | ingredientNames.service.js |
 | Match % (also the fallback order) | matching.service.js |
 | Allergy warnings | allergenCheck.service.js |
-| Condition flags ("may not suit") | conditionFlags.service.js |
-| Labels and filters (Codex thresholds) | nutritionLabels.service.js |
-| Dietary preferences | dietaryPreferences.service.js |
+| Condition flags ("may not suit"), limits from the condition_rules table | conditionFlags.service.js |
+| Labels and filters (Codex thresholds), "High in ..." | nutritionLabels.service.js |
+| Dietary preferences (all 11 app options) | dietaryPreferences.service.js |
+| All personal warnings for one recipe (allergy + diet + condition) | safety.service.js |
+| App words <-> database codes (Shellfish -> crustacean, mollusc) | vocabulary.service.js |
 | Wellness links (recipe/ingredient to organ) | wellnessLinks.service.js |
-| Meal plan generation | mealPlanner.service.js |
+| Meal plan generation (safe recipes only) | mealPlanner.service.js |
 | Shopping list merge | shoppingList.service.js |
+
+Which endpoint (and app screen) uses which rule: see backend/README.md.
 
 ## Neither
 Accounts, roles, saved recipes, admin, logs, analytics (ordinary app code) and the Wellness Guide text

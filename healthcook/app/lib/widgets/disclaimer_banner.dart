@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// Yellow "Disclaimer" box. Show it on Home, the Wellness pages, and recipe warnings.
 class DisclaimerBanner extends StatelessWidget {
@@ -15,10 +15,10 @@ class DisclaimerBanner extends StatelessWidget {
         border: Border.all(color: kDisclaimerBorder, width: 1.5),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Text.rich(
+      child: Text.rich(
         TextSpan(
           style: TextStyle(color: kDisclaimerText, fontSize: 14),
-          children: [
+          children: const [
             TextSpan(text: 'Disclaimer: ', style: TextStyle(fontWeight: FontWeight.w600)),
             TextSpan(
               text: 'This information is for general awareness only and cannot replace professional '

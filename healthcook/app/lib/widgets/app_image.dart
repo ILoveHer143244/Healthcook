@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// A picture from app/assets/images/.
 /// If the file is not there yet, a grey box with the expected file name is shown,
@@ -30,7 +30,7 @@ class AppImage extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 10, color: kTextGrey),
+          style: TextStyle(fontSize: 10, color: kTextGrey),
         ),
       ),
     );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// Label above a rounded (pill) text field, as in the Figma sign-up and login screens.
 class RoundedTextField extends StatelessWidget {
@@ -38,7 +38,7 @@ class RoundedTextField extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kTextDark)),
+          child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: kTextDark)),
         ),
         TextField(
           controller: controller,
@@ -48,7 +48,7 @@ class RoundedTextField extends StatelessWidget {
           onTap: onTap,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: kHint),
+            hintStyle: TextStyle(color: kHint),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             suffixIcon: suffixIcon,

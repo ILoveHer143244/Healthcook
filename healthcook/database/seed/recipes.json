@@ -1,0 +1,215 @@
+{
+  "_about": "SAMPLE recipes (the same 9 as the mobile app's dummy data) so the API has something to match. Replace with your real 92-recipe dataset. Ingredient names must exist in ingredients.csv. Nutrition is per serving; saturated_fat_g values are estimates. 'labels' are hand-written tags; Low-Sodium / Low-Sugar / Heart-Friendly are computed by the rules and added automatically.",
+  "recipes": [
+    {
+      "name": "Grilled Salmon with Asparagus",
+      "category": "main dish",
+      "difficulty": "medium",
+      "prepMinutes": 20,
+      "servings": 2,
+      "image": "grilled_salmon.jpg",
+      "labels": ["High Protein", "Omega-3"],
+      "nutrition": { "calories": 425, "protein_g": 34, "carbs_g": 12, "fat_g": 26, "saturated_fat_g": 4, "sodium_mg": 380, "sugar_g": 3, "fiber_g": 4 },
+      "ingredients": [
+        { "name": "salmon fillet" },
+        { "name": "asparagus" },
+        { "name": "red onion" },
+        { "name": "garlic" },
+        { "name": "olive oil" },
+        { "name": "calamansi" },
+        { "name": "salt" },
+        { "name": "ground pepper" }
+      ],
+      "steps": [
+        "Season the salmon with salt, pepper and calamansi juice.",
+        "Heat a grill pan with a little olive oil.",
+        "Grill the salmon for 4 to 5 minutes on each side.",
+        "Grill the asparagus for 3 minutes until bright green.",
+        "Serve with sliced red onion on top."
+      ]
+    },
+    {
+      "name": "Asian Chicken Lettuce Wraps",
+      "category": "main dish",
+      "difficulty": "easy",
+      "prepMinutes": 20,
+      "servings": 2,
+      "image": "chicken_lettuce_wraps.jpg",
+      "labels": ["High Protein", "Low Carb"],
+      "nutrition": { "calories": 245, "protein_g": 24, "carbs_g": 9, "fat_g": 12, "saturated_fat_g": 3, "sodium_mg": 520, "sugar_g": 4, "fiber_g": 3 },
+      "ingredients": [
+        { "name": "ground chicken" },
+        { "name": "lettuce" },
+        { "name": "garlic" },
+        { "name": "onion" },
+        { "name": "carrot" },
+        { "name": "low-sodium soy sauce" }
+      ],
+      "steps": [
+        "Saute garlic and onion until soft.",
+        "Add the ground chicken and cook until brown.",
+        "Add carrot and a little low-sodium soy sauce.",
+        "Spoon the filling into lettuce leaves and serve."
+      ]
+    },
+    {
+      "name": "Berry Protein Smoothie Bowl",
+      "category": "breakfast",
+      "difficulty": "easy",
+      "prepMinutes": 10,
+      "servings": 1,
+      "image": "berry_smoothie_bowl.jpg",
+      "labels": ["High Protein", "Breakfast"],
+      "nutrition": { "calories": 320, "protein_g": 20, "carbs_g": 45, "fat_g": 7, "saturated_fat_g": 2, "sodium_mg": 90, "sugar_g": 22, "fiber_g": 8 },
+      "ingredients": [
+        { "name": "mixed berries" },
+        { "name": "greek yogurt" },
+        { "name": "banana (lakatan)" },
+        { "name": "oats / oatmeal" },
+        { "name": "chia seeds" }
+      ],
+      "steps": [
+        "Blend the berries, yogurt and banana until smooth.",
+        "Pour into a bowl.",
+        "Top with oats, chia seeds and fresh berries."
+      ]
+    },
+    {
+      "name": "Mediterranean Quinoa Bowl",
+      "category": "main dish",
+      "difficulty": "easy",
+      "prepMinutes": 20,
+      "servings": 2,
+      "image": "quinoa_bowl.jpg",
+      "labels": ["Vegetarian", "High Protein", "Gluten Free"],
+      "nutrition": { "calories": 380, "protein_g": 15, "carbs_g": 52, "fat_g": 14, "saturated_fat_g": 2, "sodium_mg": 210, "sugar_g": 6, "fiber_g": 8 },
+      "ingredients": [
+        { "name": "quinoa" },
+        { "name": "tomato" },
+        { "name": "cucumber" },
+        { "name": "red onion" },
+        { "name": "chickpeas" },
+        { "name": "olive oil" },
+        { "name": "lemon" }
+      ],
+      "steps": [
+        "Cook the quinoa and let it cool.",
+        "Chop the tomato, cucumber and onion.",
+        "Mix everything with chickpeas, olive oil and lemon juice."
+      ]
+    },
+    {
+      "name": "Lechon",
+      "category": "main dish",
+      "difficulty": "hard",
+      "prepMinutes": 90,
+      "servings": 1,
+      "image": "lechon.jpg",
+      "labels": ["High Protein"],
+      "nutrition": { "calories": 2420, "protein_g": 270, "carbs_g": 0, "fat_g": 150, "saturated_fat_g": 55, "sodium_mg": 3200, "sugar_g": 0, "fiber_g": 0 },
+      "ingredients": [
+        { "name": "pork belly (liempo)" },
+        { "name": "lemongrass (tanglad)" },
+        { "name": "garlic" },
+        { "name": "onion" },
+        { "name": "salt" },
+        { "name": "ground pepper" }
+      ],
+      "steps": [
+        "Stuff the pork with lemongrass, garlic and onion.",
+        "Rub the skin with salt.",
+        "Roast slowly until the skin is crisp."
+      ]
+    },
+    {
+      "name": "Bitter Melon Scramble",
+      "category": "main dish",
+      "difficulty": "medium",
+      "prepMinutes": 10,
+      "servings": 2,
+      "image": "bitter_melon_scramble.jpg",
+      "labels": ["High Protein", "Vitamin C", "Vitamin A", "Lycopene", "Iron"],
+      "nutrition": { "calories": 140, "protein_g": 9, "carbs_g": 8, "fat_g": 8, "saturated_fat_g": 2.5, "sodium_mg": 300, "sugar_g": 4, "fiber_g": 3 },
+      "ingredients": [
+        { "name": "ampalaya (bitter gourd)" },
+        { "name": "egg", "note": "beaten" },
+        { "name": "tomato" },
+        { "name": "onion" },
+        { "name": "garlic" },
+        { "name": "salt" }
+      ],
+      "steps": [
+        "Slice the ampalaya thinly and soak in salted water for 10 minutes.",
+        "Saute garlic, onion and tomato.",
+        "Add the ampalaya and cook for 3 minutes.",
+        "Pour in the beaten eggs and stir until set."
+      ]
+    },
+    {
+      "name": "Ampalaya with Eggs",
+      "category": "main dish",
+      "difficulty": "medium",
+      "prepMinutes": 20,
+      "servings": 2,
+      "image": "ampalaya_with_eggs.jpg",
+      "labels": ["Diabetic Friendly", "High Fiber"],
+      "nutrition": { "calories": 180, "protein_g": 12, "carbs_g": 6, "fat_g": 11, "saturated_fat_g": 3, "sodium_mg": 350, "sugar_g": 3, "fiber_g": 4 },
+      "ingredients": [
+        { "name": "ampalaya (bitter gourd)" },
+        { "name": "egg", "note": "beaten" },
+        { "name": "tomato", "note": "optional" },
+        { "name": "salt" },
+        { "name": "ground pepper" }
+      ],
+      "steps": [
+        "Slice the ampalaya and remove the seeds.",
+        "Rub with salt, leave for 10 minutes, then rinse to reduce bitterness.",
+        "Saute the tomato, then add the ampalaya and cook until tender.",
+        "Add the beaten eggs and stir gently until cooked.",
+        "Season with pepper and serve."
+      ]
+    },
+    {
+      "name": "Oatmeal Champorado",
+      "category": "breakfast",
+      "difficulty": "easy",
+      "prepMinutes": 15,
+      "servings": 2,
+      "image": "oatmeal_champorado.jpg",
+      "labels": ["High Fiber"],
+      "nutrition": { "calories": 210, "protein_g": 7, "carbs_g": 36, "fat_g": 5, "saturated_fat_g": 1.5, "sodium_mg": 60, "sugar_g": 6, "fiber_g": 5 },
+      "ingredients": [
+        { "name": "oats / oatmeal", "note": "rolled oats" },
+        { "name": "cocoa powder" },
+        { "name": "low-fat milk" },
+        { "name": "brown sugar", "note": "a little" }
+      ],
+      "steps": [
+        "Boil the oats in water for 5 minutes.",
+        "Stir in the cocoa powder.",
+        "Add a little sugar and top with milk."
+      ]
+    },
+    {
+      "name": "Overnight Oats with Mango",
+      "category": "breakfast",
+      "difficulty": "easy",
+      "prepMinutes": 10,
+      "servings": 1,
+      "image": "overnight_oats_mango.jpg",
+      "labels": ["High Fiber"],
+      "nutrition": { "calories": 290, "protein_g": 10, "carbs_g": 48, "fat_g": 6, "saturated_fat_g": 1.5, "sodium_mg": 70, "sugar_g": 18, "fiber_g": 6 },
+      "ingredients": [
+        { "name": "oats / oatmeal", "note": "rolled oats" },
+        { "name": "low-fat milk" },
+        { "name": "chia seeds" },
+        { "name": "mango", "note": "ripe" }
+      ],
+      "steps": [
+        "Mix the oats, milk and chia seeds in a jar.",
+        "Leave in the fridge overnight.",
+        "Top with diced mango before eating."
+      ]
+    }
+  ]
+}

@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
+import '../../models/user_profile.dart';
+import '../../services/appearance.dart';
+import '../../services/healthcook_api.dart';
+import '../../services/session.dart';
 import '../../widgets/app_image.dart';
+import '../../widgets/health_consent.dart';
+import '../../widgets/load_state.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/rounded_text_field.dart';
 import '../../widgets/selection_card.dart';
@@ -10,10 +16,13 @@ import '../../widgets/selection_card.dart';
 typedef _Option = ({String name, String note});
 
 /// Figma "Setting Personal" / "Setting goals": Profile Settings with five tabs
-/// (Personal, Health Condition, Allergies, Diet Preference, Notification), plus
-/// Privacy & Security and Help & Support at the bottom.
+/// (Personal, Health Condition, Allergies, Diet Preference, Notification), the Dark Mode switch,
+/// and Privacy & Security and Help & Support at the bottom.
 ///
-/// Everything is kept in memory for now. Later it is loaded from and saved to the backend.
+/// Loaded from and saved to the backend: Personal -> PUT /api/profile, the three health tabs ->
+/// PUT /api/profile/health on every tap (asking for the health data consent the first time).
+/// The Notification switches are only kept on the phone for now. Dark Mode is saved on the phone
+/// (services/appearance.dart); it is not shown in the browser.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -88,14 +97,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // Personal information. The saved values are shown on the top card;
   // the fields hold what the user is typing until Save Changes.
-  var _saved = (first: 'Cris', last: 'Banquil', email: 'cris@email.com', age: '18', gender: 'Male');
+  var _saved = (first: '', last: '', email: '', age: '', gender: '');
+  bool _saving = false;
   final _first = TextEditingController();
   final _last = TextEditingController();
   final _email = TextEditingController();
   final _age = TextEditingController();
   final _gender = TextEditingController();
 
-  final Set<String> _selectedConditions = {'Diabetes'};
+  final Set<String> _selectedConditions = {};
   final Set<String> _selectedAllergies = {};
   final Set<String> _selectedDiets = {};
   final Map<String, bool> _notificationOn = {for (final n in _notifications) n.$1: true};
@@ -103,7 +113,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
+    final user = Session.instance.user;
+    if (user != null) _show(user);
+    _refresh();
+  }
+
+  /// Gets the latest profile from the backend (another device may have changed it).
+  Future<void> _refresh() async {
+    try {
+      final user = await HealthCookApi.instance.profile();
+      Session.instance.updateUser(user);
+      if (mounted) setState(() => _show(user));
+    } catch (e) {
+      if (mounted && Session.instance.user == null) showMessage(context, e);
+    }
+  }
+
+  void _show(UserProfile u) {
+    _saved = (
+      first: u.firstName,
+      last: u.lastName,
+      email: u.email,
+      age: u.age?.toString() ?? '',
+      gender: u.sex ?? '',
+    );
     _resetFields();
+    _selectedConditions
+      ..clear()
+      ..addAll(u.health.conditions);
+    _selectedAllergies
+      ..clear()
+      ..addAll(u.health.allergies);
+    _selectedDiets
+      ..clear()
+      ..addAll(u.health.preferences);
   }
 
   @override
@@ -122,16 +165,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _gender.text = _saved.gender;
   }
 
-  void _save() {
-    setState(() => _saved = (
-          first: _first.text.trim(),
-          last: _last.text.trim(),
-          email: _email.text.trim(),
-          age: _age.text.trim(),
-          gender: _gender.text,
-        ));
+  Future<void> _save() async {
+    if (_saving) return;
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
+    final fullName = '${_first.text.trim()} ${_last.text.trim()}'.trim();
+    final age = int.tryParse(_age.text.trim());
+    if (_age.text.trim().isNotEmpty && (age == null || age < 1 || age > 120)) {
+      showMessage(context, 'Please enter a valid age.');
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final user = await HealthCookApi.instance.updatePersonal(
+        fullName: fullName,
+        email: _email.text.trim(),
+        birthYear: age == null ? null : DateTime.now().year - age,
+        sex: _gender.text.isEmpty ? null : _gender.text,
+      );
+      Session.instance.updateUser(user);
+      if (!mounted) return;
+      setState(() => _show(user));
+      showMessage(context, 'Changes saved.');
+    } catch (e) {
+      if (mounted) showMessage(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   void _cancel() {
@@ -172,13 +231,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (yes == true && mounted) {
+      Session.instance.signOut();
       // The root navigator, so the bottom navigation bar is closed too.
       Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(Routes.login, (_) => false);
     }
   }
 
-  void _toggle(Set<String> set, String name) =>
+  /// The health saves run one after the other, so quick taps cannot reach the backend out of order
+  /// (the saved allergies must be exactly what the screen shows).
+  Future<void> _healthSaves = Future.value();
+
+  /// Changes one health choice and saves that list to the backend. If it cannot be saved
+  /// (no connection, or the user did not agree to the consent), the tap is undone.
+  void _toggle(Set<String> set, String name) {
+    setState(() => set.contains(name) ? set.remove(name) : set.add(name));
+    _healthSaves = _healthSaves.then((_) => _saveHealthList(set, name));
+  }
+
+  Future<void> _saveHealthList(Set<String> set, String name) async {
+    if (!mounted) return;
+    final list = set.toList(); // the list as it is now, with any later taps
+    final result = await saveHealthWithConsent(
+      context,
+      conditions: identical(set, _selectedConditions) ? list : null,
+      allergies: identical(set, _selectedAllergies) ? list : null,
+      preferences: identical(set, _selectedDiets) ? list : null,
+    );
+    if (result != HealthSave.saved && mounted) {
       setState(() => set.contains(name) ? set.remove(name) : set.add(name));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Text('Profile Settings', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            const Text('Manage your account and preferences', style: TextStyle(fontSize: 12, color: kTextGrey)),
+            Text('Manage your account and preferences', style: TextStyle(fontSize: 12, color: kTextGrey)),
             const SizedBox(height: 16),
             _UserCard(name: '${_saved.first} ${_saved.last}'.trim(), email: _saved.email),
             const SizedBox(height: 14),
@@ -221,6 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               _ => _notificationTab(),
             },
+            if (Appearance.supported) ...[const SizedBox(height: 20), const _DarkModeCard()],
             const SizedBox(height: 20),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +367,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(),
         ),
         const SizedBox(height: 16),
-        const Divider(color: kTextGrey, height: 1),
+        Divider(color: kTextGrey, height: 1),
         const SizedBox(height: 14),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -315,13 +398,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: kTextGrey)),
+            subtitle: Text(subtitle, style: TextStyle(fontSize: 11, color: kTextGrey)),
             value: _notificationOn[title]!,
             onChanged: (on) => setState(() => _notificationOn[title] = on),
             activeThumbColor: Colors.white,
             activeTrackColor: const Color(0xFF3D4EDB),
           ),
-          const Divider(color: kTextGrey, height: 1),
+          Divider(color: kTextGrey, height: 1),
         ],
       ],
     );
@@ -422,17 +505,17 @@ class _SectionTitle extends StatelessWidget {
     required this.icon,
     required this.title,
     this.circleColor = const Color(0xFFC8F2D6),
-    this.iconColor = kGreenText,
+    this.iconColor,
   });
   final IconData icon;
   final String title;
   final Color circleColor;
-  final Color iconColor;
+  final Color? iconColor; // null: kGreenText
 
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      CircleAvatar(radius: 14, backgroundColor: circleColor, child: Icon(icon, size: 18, color: iconColor)),
+      CircleAvatar(radius: 14, backgroundColor: circleColor, child: Icon(icon, size: 18, color: iconColor ?? kGreenText)),
       const SizedBox(width: 10),
       Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
     ]);
@@ -477,7 +560,7 @@ class _OptionCardState extends State<_OptionCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.caption, style: const TextStyle(fontSize: 15, color: kTextGrey)),
+          Text(widget.caption, style: TextStyle(fontSize: 15, color: kTextGrey)),
           const SizedBox(height: 14),
           GridView.count(
             crossAxisCount: 2,
@@ -516,7 +599,7 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(12);
     return Material(
-      color: selected ? kMint : Colors.white,
+      color: selected ? kMint : kSurface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -534,9 +617,39 @@ class _OptionTile extends StatelessWidget {
               Text(option.name,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               Text(option.note,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: kTextGrey)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: kTextGrey)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dark Mode on / off. Same switch style as the Notification tab.
+class _DarkModeCard extends StatelessWidget {
+  const _DarkModeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Appearance.instance,
+      builder: (context, _) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
+        decoration: BoxDecoration(border: Border.all(color: kTextGrey), borderRadius: BorderRadius.circular(18)),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: CircleAvatar(
+            radius: 15,
+            backgroundColor: pick(const Color(0xFFE3D2F7), const Color(0xFF3A2D52)),
+            child: const Icon(Icons.dark_mode_outlined, size: 18, color: Color(0xFF7E57C2)),
+          ),
+          title: const Text('Dark Mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          subtitle: Text('Dark background, easier on the eyes at night', style: TextStyle(fontSize: 11, color: kTextGrey)),
+          value: Appearance.instance.isDark,
+          onChanged: (on) => Appearance.instance.setDark(on),
+          activeThumbColor: Colors.white,
+          activeTrackColor: const Color(0xFF3D4EDB),
         ),
       ),
     );
@@ -554,7 +667,7 @@ class _LinkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18);
     return Material(
-      color: Colors.white,
+      color: kSurface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -566,9 +679,9 @@ class _LinkCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 15,
-                backgroundColor: Color(0xFFEDEDED),
+                backgroundColor: pick(const Color(0xFFEDEDED), const Color(0xFF333333)),
                 child: Icon(Icons.lock_outline, size: 16, color: kTextGrey),
               ),
               const SizedBox(width: 10),
@@ -578,7 +691,7 @@ class _LinkCard extends StatelessWidget {
                   children: [
                     Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                     if (subtitle != null)
-                      Text(subtitle!, style: const TextStyle(fontSize: 11, color: kTextGrey)),
+                      Text(subtitle!, style: TextStyle(fontSize: 11, color: kTextGrey)),
                   ],
                 ),
               ),

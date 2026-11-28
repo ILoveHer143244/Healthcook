@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_image.dart';
@@ -24,7 +24,7 @@ class WellnessGuideScreen extends StatelessWidget {
           children: [
             Text('${guide.name} Wellness Guide', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(guide.guideSubtitle, style: const TextStyle(fontSize: 15, color: kTextGrey)),
+            Text(guide.guideSubtitle, style: TextStyle(fontSize: 15, color: kTextGrey)),
             const SizedBox(height: 18),
             Text('My Body & ${guide.name}', style: const TextStyle(fontSize: 18)),
             const SizedBox(height: 12),
@@ -86,14 +86,14 @@ class _OrganCard extends StatelessWidget {
           const SizedBox(height: 2),
           Expanded(
             child: Text(organ.description,
-                overflow: TextOverflow.fade, style: const TextStyle(fontSize: 11, color: kTextDark)),
+                overflow: TextOverflow.fade, style: TextStyle(fontSize: 11, color: kTextDark)),
           ),
           Align(
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap: () => Navigator.pushNamed(context, Routes.organDetail, arguments: organ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 2),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text('Learn more  >', style: TextStyle(fontSize: 11, color: kOrange)),
               ),
             ),
@@ -114,7 +114,7 @@ class _CategoryCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
-        color: Colors.white,
+        color: kSurface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -132,7 +132,7 @@ class _CategoryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(category.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                      Text(category.description, style: const TextStyle(fontSize: 11, color: kTextGrey)),
+                      Text(category.description, style: TextStyle(fontSize: 11, color: kTextGrey)),
                     ],
                   ),
                 ),
@@ -140,7 +140,7 @@ class _CategoryCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: kLime, borderRadius: BorderRadius.circular(8)),
-                  child: Text('$dishes dishes', style: const TextStyle(fontSize: 11, color: Color(0xFF2E7D32))),
+                  child: Text('$dishes dishes', style: TextStyle(fontSize: 11, color: pick(const Color(0xFF2E7D32), const Color(0xFFCDEB9C)))),
                 ),
               ],
             ),

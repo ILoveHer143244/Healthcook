@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/recipe.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
@@ -91,7 +91,7 @@ class _MiniRecipeCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Column(
               children: [
-                Text(label, style: const TextStyle(fontSize: 9, color: kHint)),
+                Text(label, style: TextStyle(fontSize: 9, color: kHint)),
                 Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               ],
             ),
@@ -101,7 +101,7 @@ class _MiniRecipeCard extends StatelessWidget {
     return SizedBox(
       width: 175,
       child: Material(
-        color: Colors.white,
+        color: kSurface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -155,9 +155,9 @@ class _MiniRecipeCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text('${recipe.reviewCount} reviews',
-                              overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9, color: kHint)),
+                              overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9, color: kHint)),
                         ),
-                        Text(recipe.difficultyLabel, style: const TextStyle(fontSize: 9, color: kHint)),
+                        Text(recipe.difficultyLabel, style: TextStyle(fontSize: 9, color: kHint)),
                       ]),
                       const SizedBox(height: 10),
                       Row(

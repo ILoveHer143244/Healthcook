@@ -10,9 +10,7 @@
 // profile: { allergens: [], preferences: [], conditions: [] }
 // ranker:  async (userIngredients, candidates) => [{ id, score }]   e.g. mlClient.rank
 const { matchRecipes } = require('./rules/matching.service');
-const { allergenWarnings } = require('./rules/allergenCheck.service');
-const { checkPreferences } = require('./rules/dietaryPreferences.service');
-const { conditionFlags } = require('./rules/conditionFlags.service');
+const { recipeWarnings } = require('./rules/safety.service');
 
 async function recommend({ userIngredients, recipes, profile = {}, ranker }) {
   const byId = new Map(recipes.map((r) => [r.id, r]));
@@ -28,22 +26,13 @@ async function recommend({ userIngredients, recipes, profile = {}, ranker }) {
   const flagged = [];
   for (const m of matches) {
     const r = byId.get(m.recipeId);
-    const warnings = [];
-
-    for (const w of allergenWarnings(profile.allergens || [], r.ingredients)) {
-      warnings.push({ type: 'allergen', text: `Contains ${w.ingredient} (${w.allergen})` });
-    }
-    for (const c of checkPreferences(profile.preferences || [], r.ingredients).conflicts) {
-      warnings.push({ type: 'preference', text: `Not ${c.preference.replace('_', '-')}: ${c.ingredients.join(', ')}` });
-    }
-    for (const f of conditionFlags(profile.conditions || [], r.nutrition || {})) {
-      warnings.push({ type: 'condition', text: `${f.message} for ${f.condition} (${f.nutrient} ${f.percentDV}% DV)` });
-    }
+    const warnings = recipeWarnings(r, profile);
 
     const item = {
       id: r.id,
       name: r.name,
       matchPercent: Math.round(m.score * 100),
+      matched: m.matched,
       missing: m.missing,
       labels: r.labels || [],
       warnings,

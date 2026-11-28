@@ -3,12 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthcook/core/app_shell.dart';
 import 'package:healthcook/core/routes.dart';
 import 'package:healthcook/core/theme.dart';
+import 'package:healthcook/services/demo_api.dart';
+import 'package:healthcook/services/healthcook_api.dart';
+import 'package:healthcook/services/meal_plan_store.dart';
+import 'package:healthcook/services/session.dart';
 
-/// Opens the main app (bottom navigation) on a phone-sized screen.
+/// Opens the main app (bottom navigation) on a phone-sized screen, logged in on the demo data (no server).
 Future<void> openApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1236, 2745); // 412 x 915
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  final api = DemoApi();
+  HealthCookApi.instance = api;
+  MealPlanStore.instance.clear();
+  Session.instance.signIn(await api.login('cris@email.com', 'secret123'));
   await tester.pumpWidget(MaterialApp(theme: appTheme, routes: Routes.table, home: const AppShell()));
   await tester.pumpAndSettle();
 }
@@ -71,7 +79,7 @@ void main() {
 
     await tapText(tester, 'View All');
     await tapText(tester, 'Lechon');
-    expect(find.textContaining('May not suit your health conditions:'), findsOneWidget);
+    expect(find.textContaining('May not suit you:'), findsOneWidget);
     await tapText(tester, 'Start Cooking');
     expect(find.text('Instructions'), findsWidgets);
     await tapText(tester, 'Nutrition');

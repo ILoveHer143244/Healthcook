@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 enum PillStyle { black, outline, green, grey, red }
 
@@ -24,10 +24,10 @@ class PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg) = switch (style) {
-      PillStyle.black => (Colors.black, Colors.white),
-      PillStyle.outline => (Colors.white, kTextDark),
+      PillStyle.black => (pick(Colors.black, const Color(0xFFEDEDED)), pick(Colors.white, Colors.black)),
+      PillStyle.outline => (kSurface, kTextDark),
       PillStyle.green => (const Color(0xFF4CB560), Colors.white),
-      PillStyle.grey => (const Color(0xFFE6E6E6), kTextDark),
+      PillStyle.grey => (pick(const Color(0xFFE6E6E6), const Color(0xFF333333)), kTextDark),
       PillStyle.red => (kRed, Colors.white),
     };
     return SizedBox(
@@ -41,7 +41,7 @@ class PillButton extends StatelessWidget {
           shape: style == PillStyle.green
               ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
               : StadiumBorder(
-                  side: style == PillStyle.outline ? const BorderSide(color: kTextDark) : BorderSide.none,
+                  side: style == PillStyle.outline ? BorderSide(color: kTextDark) : BorderSide.none,
                 ),
         ),
         child: Row(

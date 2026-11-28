@@ -1,3 +1,13 @@
+Seed files. Load them with:  cd backend && npm run seed   (safe to run again; existing recipes are skipped)
+Check them without a database:  cd backend && npm test   (tests/seed.test.js)
+
+Included now:
+- ingredients.csv         all 124 YOLO classes + the extra ingredients the sample recipes use;
+                          animal_source and allergens are tagged (CHECK the allergen tags with the dietitian)
+- recipes.json            9 SAMPLE recipes (the mobile app's dummy data) - replace with the real dataset
+- condition_rules.csv     DRAFT limits (% daily value per serving) - the dietitian must confirm them
+- allergens.csv, conditions.csv
+
 Put seed files here:
 - recipes.json            (the 92-recipe dataset)
 - ingredients.csv         (all ingredients: nutrition per 100 g, allergen group, input_mode)

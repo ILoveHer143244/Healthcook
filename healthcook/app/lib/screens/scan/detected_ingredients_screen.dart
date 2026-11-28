@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_shell.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/detection.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_image.dart';
@@ -41,7 +41,7 @@ class DetectedIngredientsScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: kSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: kFieldBorder),
                       ),
@@ -82,17 +82,15 @@ class DetectedIngredientsScreen extends StatelessWidget {
                   child: PillButton(
                     label: 'Get Recipes',
                     style: PillStyle.green,
-                    onPressed: () => Navigator.pushNamed(context, Routes.recipeMatches),
+                    onPressed: () => Navigator.pushNamed(context, Routes.recipeMatches, arguments: detections),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
-            const Text('Ingredient Scanner', style: TextStyle(fontSize: 15, color: kTextDark)),
+            Text('Ingredient Scanner', style: TextStyle(fontSize: 15, color: kTextDark)),
             const SizedBox(height: 10),
             for (final d in detections) _DetectionCard(detection: d),
-            const SizedBox(height: 12),
-            const ScanActions(),
           ],
         ),
       ),
@@ -111,7 +109,7 @@ class ScanTitle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-        const Text('AI powered food Recognition', style: TextStyle(fontSize: 12, color: kTextGrey)),
+        Text('AI powered food Recognition', style: TextStyle(fontSize: 12, color: kTextGrey)),
       ],
     );
   }
@@ -135,7 +133,7 @@ class DetectionChipGrid extends StatelessWidget {
               Container(
                 width: chipWidth,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0xFFEDEDED), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(color: pick(const Color(0xFFEDEDED), const Color(0xFF2A2A2A)), borderRadius: BorderRadius.circular(6)),
                 child: Row(children: [
                   CircleAvatar(
                     radius: 4,
@@ -146,7 +144,7 @@ class DetectionChipGrid extends StatelessWidget {
                     child: Text(d.name,
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
                   ),
-                  Text('${(d.confidence * 100).round()}%', style: const TextStyle(fontSize: 9, color: kTextGrey)),
+                  Text('${(d.confidence * 100).round()}%', style: TextStyle(fontSize: 9, color: kTextGrey)),
                 ]),
               ),
           ],
@@ -156,7 +154,8 @@ class DetectionChipGrid extends StatelessWidget {
   }
 }
 
-/// "Add Meal Planner" and "Scan Another" buttons at the bottom of the scanner screens.
+/// "Add Meal Planner" and "Scan Another" buttons at the bottom of the Get Recipes screen.
+/// (After Ingredient Scan doesn't need them: it has Rescan at the top.)
 class ScanActions extends StatelessWidget {
   const ScanActions({super.key});
 
@@ -199,7 +198,7 @@ class _DetectionCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: Colors.white,
+        color: kSurface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -231,7 +230,7 @@ class _DetectionCard extends StatelessWidget {
                       Text(detection.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                       if (n != null)
                         Text('${n.calories.round()} kcal · ${n.protein}g protein per 100g',
-                            style: const TextStyle(fontSize: 11, color: kTextGrey)),
+                            style: TextStyle(fontSize: 11, color: kTextGrey)),
                     ],
                   ),
                 ),
@@ -243,7 +242,7 @@ class _DetectionCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           color: sure ? const Color(0xFF2E9E4F) : const Color(0xFFB5A200),
                         )),
-                    const Text('Confidence', style: TextStyle(fontSize: 8, color: kTextGrey)),
+                    Text('Confidence', style: TextStyle(fontSize: 8, color: kTextGrey)),
                   ],
                 ),
               ],

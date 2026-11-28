@@ -1,25 +1,27 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// Small rounded tag, e.g. "High Protein" (green) or "High Cholesterol" (red).
 class TagChip extends StatelessWidget {
-  const TagChip(this.label, {super.key, this.color = kTagGreen, this.textColor = Colors.white, this.fontSize = 11});
+  const TagChip(this.label, {super.key, this.color, this.textColor = Colors.white, this.fontSize = 11}) : _warning = false;
 
   /// A red warning tag.
   const TagChip.warning(this.label, {super.key, this.fontSize = 11})
-      : color = kRed,
-        textColor = Colors.white;
+      : color = null,
+        textColor = Colors.white,
+        _warning = true;
 
   final String label;
-  final Color color;
+  final Color? color; // null: green (red for a warning), in the dark mode shade when it is on
   final Color textColor;
   final double fontSize;
+  final bool _warning;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: color ?? (_warning ? kRed : kTagGreen), borderRadius: BorderRadius.circular(8)),
       child: Text(label, style: TextStyle(color: textColor, fontSize: fontSize, fontWeight: FontWeight.w600)),
     );
   }

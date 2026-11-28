@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/ingredient.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_image.dart';

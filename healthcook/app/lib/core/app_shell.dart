@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'routes.dart';
-import 'theme.dart';
+import 'app_colors.dart';
 
 /// Tab numbers of the bottom navigation.
 abstract final class AppTab {
@@ -89,10 +89,10 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: kStepDone, width: 1.5))),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: kStepDone, width: 1.5))),
           child: BottomNavigationBar(
             type: BottomNavigationBarType.fixed,
-            backgroundColor: Colors.white,
+            backgroundColor: kSurface,
             elevation: 0,
             currentIndex: _index,
             onTap: _select,

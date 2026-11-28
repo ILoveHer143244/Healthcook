@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 import '../models/nutrition.dart';
 
 /// The "Nutrition per 100g" table: name, amount and % Daily Value, with grey stripes.
@@ -15,7 +15,7 @@ class NutritionTable extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark)),
+        Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark)),
         const SizedBox(height: 10),
         Container(
           clipBehavior: Clip.antiAlias,
@@ -27,7 +27,7 @@ class NutritionTable extends StatelessWidget {
             children: [
               for (int i = 0; i < rows.length; i++)
                 Container(
-                  color: i.isOdd ? const Color(0xFFE8E8E8) : Colors.white,
+                  color: i.isOdd ? pick(const Color(0xFFE8E8E8), const Color(0xFF2A2A2A)) : kSurface,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   child: Row(
                     children: [
@@ -41,7 +41,7 @@ class NutritionTable extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        const Text('Percent Daily Values based on a 2,000 calories diet.',
+        Text('Percent Daily Values based on a 2,000 calories diet.',
             style: TextStyle(fontSize: 13, color: kHint)),
       ],
     );

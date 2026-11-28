@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/auth_footer.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/selection_card.dart';
+
+/// What the user picks on the three onboarding screens. Kept here while they move between the screens;
+/// the Diet Preference screen saves all three to the backend at the end (PUT /api/profile/health).
+abstract final class SignUpChoices {
+  static final Set<String> conditions = {};
+  static final Set<String> allergies = {};
+  static final Set<String> preferences = {};
+
+  static void clear() {
+    conditions.clear();
+    allergies.clear();
+    preferences.clear();
+  }
+}
 
 /// Shared layout of the onboarding screens (Health Conditions, Allergies and Diet Preference):
 /// logo, "Create your account", the selection card, Back / Continue, and "Sign in".
@@ -43,7 +57,7 @@ class OnboardingLayout extends StatelessWidget {
                 children: [
                   const AppLogo(),
                   const SizedBox(height: 32),
-                  const Text(
+                  Text(
                     'Create your account',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500, color: kTextGrey),
@@ -52,7 +66,7 @@ class OnboardingLayout extends StatelessWidget {
                   Text(
                     subtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: kTextDark),
                   ),
                   const SizedBox(height: 20),
                   SelectionCard(

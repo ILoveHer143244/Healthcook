@@ -11,6 +11,11 @@ const SYNONYMS = {
   repolyo: 'cabbage',
   'string beans': 'sitaw',
   squash: 'kalabasa',
+  itlog: 'egg',
+  'bitter melon': 'ampalaya',
+  pepper: 'ground pepper',
+  paminta: 'ground pepper',
+  asin: 'salt',
 };
 
 // Optional: pantry basics that should not count against a recipe.

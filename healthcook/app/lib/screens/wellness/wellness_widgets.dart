@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 
@@ -21,7 +21,7 @@ class ConditionProfileBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.medical_services_outlined, color: kGreenText, size: 22),
+          Icon(Icons.medical_services_outlined, color: kGreenText, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Text.rich(
@@ -49,7 +49,7 @@ class HealthRiskList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const Icon(Icons.error_outline, color: kRed, size: 20),
+          Icon(Icons.error_outline, color: kRed, size: 20),
           const SizedBox(width: 6),
           Expanded(
             child: Text('Common health risks (${guide.name}-Related Complication)',
@@ -57,13 +57,13 @@ class HealthRiskList extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 10),
-        const Text('Tap a Condition to learn more.', style: TextStyle(fontSize: 13, color: kTextGrey)),
+        Text('Tap a Condition to learn more.', style: TextStyle(fontSize: 13, color: kTextGrey)),
         const SizedBox(height: 10),
         for (final risk in guide.risks)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Material(
-              color: Colors.white,
+              color: kSurface,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
@@ -85,10 +85,10 @@ class HealthRiskList extends StatelessWidget {
                             ),
                             TextSpan(text: risk.summary),
                           ]),
-                          style: const TextStyle(fontSize: 13, color: kRed),
+                          style: TextStyle(fontSize: 13, color: kRed),
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: kRed, size: 30),
+                      Icon(Icons.chevron_right, color: kRed, size: 30),
                     ],
                   ),
                 ),
@@ -189,7 +189,7 @@ class _FoodChipGridState extends State<FoodChipGrid> {
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: kChipGreenText),
+                            style: TextStyle(fontSize: 12, color: kChipGreenText),
                           ),
                         ),
                       ),

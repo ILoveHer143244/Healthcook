@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/app_colors.dart';
 
 /// Red banner for allergy warnings and "may not suit" flags on a recipe.
 class WarningBanner extends StatelessWidget {
@@ -10,7 +11,7 @@ class WarningBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDECEC),
+        color: pick(const Color(0xFFFDECEC), const Color(0xFF3A1F1F)),
         border: Border.all(color: const Color(0xFFE57373)),
         borderRadius: BorderRadius.circular(12),
       ),

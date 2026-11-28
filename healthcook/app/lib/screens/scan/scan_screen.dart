@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../widgets/dashed_border.dart';
 import '../../widgets/pill_button.dart';
 
@@ -39,11 +39,11 @@ class ScanScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 32, 16, 40),
                 child: Column(
                   children: [
-                    const Icon(Icons.upload_outlined, size: 30, color: kHint),
+                    Icon(Icons.upload_outlined, size: 30, color: kHint),
                     const SizedBox(height: 16),
                     const Text('Upload Ingredients Image', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    const Text('Take a photo or upload an image of your Ingredients',
+                    Text('Take a photo or upload an image of your Ingredients',
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kTextGrey)),
                     const SizedBox(height: 14),
                     Wrap(

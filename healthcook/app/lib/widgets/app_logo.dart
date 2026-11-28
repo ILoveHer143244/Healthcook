@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// The HealthCook logo.
 ///
@@ -33,10 +33,10 @@ class AppLogo extends StatelessWidget {
     final name = Text(
       'HEALTH COOK',
       style: TextStyle(
-        fontFamily: 'serif',
+        fontFamily: kBrandFont,
         fontSize: vertical ? 18 : 20,
         fontWeight: FontWeight.bold,
-        color: Colors.black,
+        color: pick(Colors.black, kTextDark),
       ),
     );
 

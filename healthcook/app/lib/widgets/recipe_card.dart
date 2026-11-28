@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 import '../models/recipe.dart';
 import 'app_image.dart';
 import 'tag_chip.dart';
@@ -10,6 +10,7 @@ import 'tag_chip.dart';
 /// [showNutrition]: Calories / Protein / Fiber row instead of "425 cal • Medium".
 /// [showDot]: green or red dot in the bottom-right corner (Recipe Library).
 /// [showTimeChip]: green "20 minutes" chip in the bottom-right corner (Home).
+/// [colorDifficulty]: "• Medium" in color: Easy green, Medium yellow, Hard red (scanner results).
 class RecipeCard extends StatelessWidget {
   const RecipeCard({
     super.key,
@@ -19,6 +20,7 @@ class RecipeCard extends StatelessWidget {
     this.showNutrition = false,
     this.showDot = false,
     this.showTimeChip = false,
+    this.colorDifficulty = false,
   });
 
   final Recipe recipe;
@@ -27,12 +29,19 @@ class RecipeCard extends StatelessWidget {
   final bool showNutrition;
   final bool showDot;
   final bool showTimeChip;
+  final bool colorDifficulty;
+
+  static Color _difficultyColor(String difficulty) => switch (difficulty.toLowerCase()) {
+        'easy' => const Color(0xFF2E9E4F),
+        'hard' => kRed,
+        _ => const Color(0xFFB5A200),
+      };
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(18);
     return Material(
-      color: Colors.white,
+      color: kSurface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -75,13 +84,21 @@ class RecipeCard extends StatelessWidget {
                     Text(recipe.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: kTextDark)),
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: kTextDark)),
                     const SizedBox(height: 4),
                     if (showNutrition)
                       _NutritionRow(recipe: recipe)
                     else
-                      Text('${recipe.calories} cal  •  ${recipe.difficultyLabel}',
-                          style: const TextStyle(fontSize: 15, color: kHint)),
+                      Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: '${recipe.calories} cal  '),
+                          TextSpan(
+                            text: '•  ${recipe.difficultyLabel}',
+                            style: colorDifficulty ? TextStyle(color: _difficultyColor(recipe.difficulty)) : null,
+                          ),
+                        ]),
+                        style: TextStyle(fontSize: 15, color: kHint),
+                      ),
                     const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -92,7 +109,7 @@ class RecipeCard extends StatelessWidget {
                             runSpacing: 6,
                             children: [
                               for (final l in recipe.labels) TagChip(l),
-                              for (final w in recipe.warnings) TagChip.warning(w),
+                              for (final w in recipe.redTags) TagChip.warning(w),
                             ],
                           ),
                         ),
@@ -125,7 +142,7 @@ class _NutritionRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: kHint)),
+              Text(label, style: TextStyle(fontSize: 11, color: kHint)),
               Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ],
           ),

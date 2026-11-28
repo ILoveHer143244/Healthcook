@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/recipe.dart';
-import '../../services/dummy_data.dart';
+import '../../services/healthcook_api.dart';
 import '../../services/meal_plan_store.dart';
+import '../../services/session.dart';
 import '../../widgets/app_image.dart';
+import '../../widgets/load_state.dart';
 import '../../widgets/pill_button.dart';
 
 /// Figma "Meal planner M": pick a date, see that day's breakfast, lunch, dinner and snack,
 /// add or remove meals, and see the day's totals.
+/// The plan is saved in the backend (MealPlanStore -> /api/meal-plans). Auto-Generate uses the backend's
+/// meal planner rules: only recipes that suit this user.
 class MealPlannerScreen extends StatefulWidget {
   const MealPlannerScreen({super.key});
 
@@ -19,6 +23,42 @@ class MealPlannerScreen extends StatefulWidget {
 class _MealPlannerScreenState extends State<MealPlannerScreen> {
   final _store = MealPlanStore.instance;
   DateTime _date = DateTime.now();
+  int _loadedFor = -1;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadedFor = Session.instance.healthVersion;
+    _store.load(_date);
+    Session.instance.addListener(_onSession);
+  }
+
+  @override
+  void dispose() {
+    Session.instance.removeListener(_onSession);
+    super.dispose();
+  }
+
+  /// New health profile -> the warnings may change.
+  void _onSession() {
+    if (Session.instance.healthVersion == _loadedFor) return;
+    _loadedFor = Session.instance.healthVersion;
+    _store.load(_date, force: true);
+  }
+
+  /// Runs a change, shows the backend's error if it fails.
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } catch (e) {
+      if (mounted) showMessage(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   /// 0 = Monday ... 6 = Sunday
   int get _day => _date.weekday - 1;
@@ -30,39 +70,58 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      setState(() => _date = picked);
+      _store.load(picked); // another week loads from the backend
+    }
   }
 
+  /// Lists the recipes that suit this user (from the backend) to pick one.
   Future<void> _addMeal(String mealType) async {
-    final options = DummyData.recipes.where((r) => !r.isFlagged).toList();
+    final options = HealthCookApi.instance.recipes().then((all) => all.where((r) => !r.isFlagged).toList());
     final recipe = await showModalBottomSheet<Recipe>(
       context: context,
       builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Add ${_label(mealType)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-            ),
-            for (final r in options)
-              ListTile(
-                title: Text(r.name),
-                subtitle: Text('${r.calories} cal'),
-                onTap: () => Navigator.pop(context, r),
+        child: FutureBuilder<List<Recipe>>(
+          future: options,
+          builder: (context, snap) => ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child:
+                    Text('Add ${_label(mealType)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               ),
-          ],
+              if (snap.hasError)
+                Padding(padding: const EdgeInsets.all(16), child: Text(snap.error.toString()))
+              else if (!snap.hasData)
+                const LoadingView(padding: 24)
+              else
+                for (final r in snap.data!)
+                  ListTile(
+                    title: Text(r.name),
+                    subtitle: Text('${r.calories} cal'),
+                    onTap: () => Navigator.pop(context, r),
+                  ),
+            ],
+          ),
         ),
       ),
     );
-    if (recipe != null) _store.set(_day, mealType, recipe);
+    if (recipe != null) await _run(() => _store.set(_day, mealType, recipe));
   }
 
-  void _autoGenerate() {
-    _store.autoGenerate();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Meal plan created for the whole week.')));
-  }
+  Future<void> _autoGenerate() => _run(() async {
+        final plan = await _store.autoGenerate();
+        if (!mounted) return;
+        final left = plan.excluded.length;
+        showMessage(
+          context,
+          plan.added == 0
+              ? 'Your week is already full.'
+              : 'Added ${plan.added} meals.${left == 0 ? '' : ' $left recipes were left out because they may not suit you.'}',
+        );
+      });
 
   static String _label(String mealType) => mealType[0].toUpperCase() + mealType.substring(1);
 
@@ -77,6 +136,12 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
         child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
+            if (_store.error != null) {
+              return ListView(children: [
+                const SizedBox(height: 60),
+                ErrorView(message: _store.error!, onRetry: () => _store.load(_date, force: true)),
+              ]);
+            }
             final meals = _store.recipesFor(_day);
             double sum(double Function(Recipe r) f) => meals.fold(0, (total, r) => total + f(r));
             final calories = sum((r) => r.calories.toDouble()).round();
@@ -86,7 +151,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
               children: [
                 const Text('Weekly Meal Planner', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                const Text('Plan your healthy meals for the week ahead', style: TextStyle(fontSize: 14, color: kTextGrey)),
+                Text('Plan your healthy meals for the week ahead', style: TextStyle(fontSize: 14, color: kTextGrey)),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 12,
@@ -125,6 +190,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (_store.loading || _busy) LinearProgressIndicator(color: kGreen, minHeight: 2),
                 Container(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
                   decoration: BoxDecoration(
@@ -142,7 +208,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                         Text('$calories cal', style: const TextStyle(fontSize: 15)),
                       ]),
                       for (final m in MealPlanStore.mealTypes) _mealSlot(m),
-                      const Divider(color: kTextDark, thickness: 2, height: 24),
+                      Divider(color: kTextDark, thickness: 2, height: 24),
                       Row(
                         children: [
                           _total('Calories', '$calories'),
@@ -171,13 +237,13 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (recipe != null) ...[
-            Text(_label(mealType), style: const TextStyle(fontSize: 12, color: kTextGrey)),
+            Text(_label(mealType), style: TextStyle(fontSize: 12, color: kTextGrey)),
             const SizedBox(height: 4),
             InkWell(
               onTap: () => Navigator.pushNamed(context, Routes.recipeDetail, arguments: recipe),
               child: Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: const Color(0xFFE6E6E6), borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: pick(const Color(0xFFE6E6E6), const Color(0xFF2A2A2A)), borderRadius: BorderRadius.circular(8)),
                 child: Row(
                   children: [
                     ClipRRect(
@@ -193,21 +259,21 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                          Text('${recipe.calories} cal', style: const TextStyle(fontSize: 11, color: kHint)),
+                          Text('${recipe.calories} cal', style: TextStyle(fontSize: 11, color: kHint)),
                         ],
                       ),
                     ),
                     IconButton(
                       tooltip: 'Remove',
-                      onPressed: () => _store.remove(_day, mealType),
-                      icon: const Icon(Icons.delete_outline, color: kRed),
+                      onPressed: () => _run(() => _store.remove(_day, mealType)),
+                      icon: Icon(Icons.delete_outline, color: kRed),
                     ),
                   ],
                 ),
               ),
             ),
           ] else ...[
-            Text(_label(mealType), style: const TextStyle(fontSize: 12, color: kTextGrey)),
+            Text(_label(mealType), style: TextStyle(fontSize: 12, color: kTextGrey)),
             const SizedBox(height: 4),
             SizedBox(
               width: double.infinity,
@@ -218,7 +284,7 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
                 label: Text('Add ${_label(mealType)}'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: kTextDark,
-                  side: const BorderSide(color: kTextDark),
+                  side: BorderSide(color: kTextDark),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),

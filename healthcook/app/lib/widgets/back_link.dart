@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// The "<" back arrow at the top-left of detail screens.
 /// With a [label], it reads "< Back to Heart" in grey.
@@ -23,7 +23,7 @@ class BackLink extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(label!,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: kHint)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, color: kHint)),
               ),
             ],
           ],
@@ -50,8 +50,8 @@ class SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: kTextDark)),
-              if (subtitle != null) Text(subtitle!, style: const TextStyle(fontSize: 11, color: kTextGrey)),
+              Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: kTextDark)),
+              if (subtitle != null) Text(subtitle!, style: TextStyle(fontSize: 11, color: kTextGrey)),
             ],
           ),
         ),

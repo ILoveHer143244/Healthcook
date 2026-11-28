@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_logo.dart';
@@ -24,7 +24,7 @@ class WellnessFoodScreen extends StatelessWidget {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: kPageGradient),
+        decoration: BoxDecoration(gradient: kPageGradient),
         child: SafeArea(
           bottom: false,
           child: ListView(
@@ -36,9 +36,9 @@ class WellnessFoodScreen extends StatelessWidget {
               Text(food.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
               Text('Good for your ${food.goodFor}', style: const TextStyle(fontSize: 16)),
               const SizedBox(height: 16),
-              const Text('Why it helps', style: TextStyle(fontSize: 21, color: Color(0xFF3D8B2F))),
+              Text('Why it helps', style: TextStyle(fontSize: 21, color: pick(const Color(0xFF3D8B2F), const Color(0xFF7CC46A)))),
               const SizedBox(height: 10),
-              Text(food.whyItHelps, style: const TextStyle(fontSize: 15, color: kTextGrey, height: 1.4)),
+              Text(food.whyItHelps, style: TextStyle(fontSize: 15, color: kTextGrey, height: 1.4)),
               const SizedBox(height: 24),
               Text('Also try these ${food.name} dishes', style: const TextStyle(fontSize: 18)),
               const SizedBox(height: 16),
@@ -63,7 +63,7 @@ class _DishTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
-        color: Colors.white,
+        color: kSurface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -75,7 +75,7 @@ class _DishTile extends StatelessWidget {
               border: Border.all(color: kHint),
             ),
             child: Row(children: [
-              const CircleAvatar(radius: 5, backgroundColor: kOrange),
+              CircleAvatar(radius: 5, backgroundColor: kOrange),
               const SizedBox(width: 14),
               Expanded(child: Text(name, style: const TextStyle(fontSize: 18))),
             ]),

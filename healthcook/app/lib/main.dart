@@ -1,19 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'core/routes.dart';
 import 'core/theme.dart';
+import 'services/appearance.dart';
 
-void main() => runApp(const HealthCookApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Appearance.instance.load(); // dark mode on or off, saved on the phone
+  runApp(const HealthCookApp());
+}
 
 class HealthCookApp extends StatelessWidget {
   const HealthCookApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HealthCook',
-      theme: appTheme,
-      initialRoute: Routes.login,
-      routes: Routes.table,
+    // Profile > Dark Mode switches between the light (Figma) and the dark theme.
+    return ListenableBuilder(
+      listenable: Appearance.instance,
+      builder: (context, _) {
+        final dark = Appearance.instance.isDark;
+        return MaterialApp(
+          title: 'HealthCook',
+          theme: dark ? darkAppTheme : appTheme,
+          initialRoute: Routes.login,
+          routes: Routes.table,
+          // Status bar icons: dark on the light theme, light on the dark one.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+            child: child!,
+          ),
+        );
+      },
     );
   }
 }

@@ -26,6 +26,9 @@ const kDisclaimerBg = Color(0xFFFCFFEA);
 const kDisclaimerBorder = Color(0xFFB9CF5B);
 const kDisclaimerText = Color(0xFFC0570B);
 
+/// Serif font of the "HEALTH COOK" brand text (assets/fonts/NotoSerif-Bold.ttf, see pubspec.yaml).
+const kBrandFont = 'NotoSerif';
+
 const kButtonGradient = LinearGradient(colors: [kGreenDark, kGreen]);
 
 /// Light mint background at the top of Home and Recipe Library.
@@ -38,5 +41,43 @@ const kPageGradient = LinearGradient(
 final ThemeData appTheme = ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: kGreen, primary: kGreen),
   scaffoldBackgroundColor: Colors.white,
+  useMaterial3: true,
+);
+
+/// Dark mode colors (Profile > Dark Mode). Not in Figma: chosen to keep the same look on a dark background.
+/// The phone screens get the right color through core/app_colors.dart; the admin panel stays light.
+abstract final class DarkColors {
+  static const background = Color(0xFF121212); // page background
+  static const surface = Color(0xFF1E1E1E); // cards, bottom bar, fields
+  static const greenText = Color(0xFF4FD6A3);
+  static const mint = Color(0xFF1E4D3C);
+  static const mintBorder = Color(0xFF2F7A5F);
+  static const mintBox = Color(0xFF24594A);
+  static const chipGreen = Color(0xFF1F3B26);
+  static const chipGreenText = Color(0xFF8FD694);
+  static const lime = Color(0xFF3E5121);
+  static const fieldBorder = Color(0xFF4A4A4A);
+  static const hint = Color(0xFF8C8C8C);
+  static const textDark = Color(0xFFEDEDED);
+  static const textGrey = Color(0xFFB3B3B3);
+  static const stepInactive = Color(0xFF3A3A3A);
+  static const stepDone = Color(0xFF8A8A8A);
+  static const red = Color(0xFFEF5350);
+  static const redSoft = Color(0xFFE57373);
+  static const orange = Color(0xFFFF8A3D);
+  static const disclaimerBg = Color(0xFF2A2D1A);
+  static const disclaimerBorder = Color(0xFF8A9A45);
+  static const disclaimerText = Color(0xFFF2A35E);
+  static const pageGradientTop = Color(0xFF173027);
+}
+
+final ThemeData darkAppTheme = ThemeData(
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: kGreen,
+    primary: kGreen,
+    brightness: Brightness.dark,
+    surface: DarkColors.surface,
+  ),
+  scaffoldBackgroundColor: DarkColors.background,
   useMaterial3: true,
 );

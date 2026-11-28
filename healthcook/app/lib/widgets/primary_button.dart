@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
+import '../core/app_colors.dart';
 
 /// Green gradient pill button ("Log in", "Continue").
 class PrimaryButton extends StatelessWidget {
@@ -48,7 +48,7 @@ class OutlinePillButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: kTextDark,
-          side: const BorderSide(color: kFieldBorder),
+          side: BorderSide(color: kFieldBorder),
           shape: const StadiumBorder(),
         ),
         child: child,

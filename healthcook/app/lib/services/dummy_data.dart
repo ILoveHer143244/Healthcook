@@ -139,6 +139,7 @@ class DummyData {
       missing: ['Whole pig', 'Lemongrass'],
       labels: ['High Protein'],
       warnings: ['Very High in Sodium', 'High Cholesterol', 'High in Saturated Fat'],
+      highIn: ['Very High in Sodium', 'High Cholesterol', 'High in Saturated Fat'],
       difficulty: 'hard',
       prepMinutes: 90,
       calories: 2420,

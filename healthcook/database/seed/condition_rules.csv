@@ -1,0 +1,6 @@
+condition,nutrient,max_percent_dv,status
+Hypertension,sodium,20,DRAFT - confirm with dietitian
+Diabetes,sugar,20,DRAFT - confirm with dietitian
+High cholesterol,saturated_fat,20,DRAFT - confirm with dietitian
+Heart disease,sodium,20,DRAFT - confirm with dietitian
+Heart disease,saturated_fat,20,DRAFT - confirm with dietitian

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
+import '../../core/app_colors.dart';
 import '../../models/recipe.dart';
 import '../../services/dummy_data.dart';
+import '../../services/healthcook_api.dart';
 import '../../services/meal_plan_store.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/back_link.dart';
 import '../../widgets/day_meal_picker.dart';
+import '../../widgets/load_state.dart';
 import '../../widgets/nutrition_table.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/tag_chip.dart';
@@ -13,6 +15,8 @@ import '../../widgets/warning_banner.dart';
 
 /// Figma "recipe after click in recipes library".
 /// Open it with: Navigator.pushNamed(context, Routes.recipeDetail, arguments: recipe)
+/// It shows the recipe it was given at once, then loads the full recipe from the backend
+/// (GET /api/recipes/:id: steps, amounts, and this user's warnings).
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({super.key});
 
@@ -22,21 +26,47 @@ class RecipeDetailScreen extends StatefulWidget {
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   int _tab = 0; // 0 Ingredients, 1 Instructions, 2 Nutrition
+  Recipe? _given;
+  Future<Recipe>? _full;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_given == null) {
+      _given = ModalRoute.of(context)?.settings.arguments as Recipe? ?? DummyData.recipes[6];
+      _full = HealthCookApi.instance.recipeDetail(_given!);
+    }
+  }
 
   Future<void> _addToMealPlan(Recipe recipe) async {
     final choice = await showDayMealPicker(context);
     if (choice == null || !mounted) return;
     final day = choice['dayOfWeek']! as int;
     final meal = choice['mealType']! as String;
-    MealPlanStore.instance.set(day, meal, recipe);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Added to ${MealPlanStore.dayNames[day]} ${meal[0].toUpperCase()}${meal.substring(1)}')),
-    );
+    try {
+      // The backend's recipe (its id), not the sample one a Wellness page may have opened this screen with.
+      var target = recipe;
+      try {
+        target = await _full!;
+      } catch (_) {} // could not load: use the recipe the screen was opened with
+      final warnings = await MealPlanStore.instance.set(day, meal, target);
+      if (!mounted) return;
+      final where = '${MealPlanStore.dayNames[day]} ${meal[0].toUpperCase()}${meal.substring(1)}';
+      showMessage(context, warnings.isEmpty ? 'Added to $where' : 'Added to $where. Note: it may not suit you.');
+    } catch (e) {
+      if (mounted) showMessage(context, e);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final recipe = ModalRoute.of(context)?.settings.arguments as Recipe? ?? DummyData.recipes[6];
+    return FutureBuilder<Recipe>(
+      future: _full,
+      builder: (context, snap) => _page(snap.data ?? _given!, loading: !snap.hasData && !snap.hasError, error: snap.error),
+    );
+  }
+
+  Widget _page(Recipe recipe, {required bool loading, Object? error}) {
 
     return Scaffold(
       body: SafeArea(
@@ -70,7 +100,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Text(recipe.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: kTextDark)),
+            Text(recipe.name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: kTextDark)),
             const SizedBox(height: 14),
             Wrap(
               spacing: 10,
@@ -86,11 +116,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             if (recipe.isFlagged) ...[
               const SizedBox(height: 14),
-              WarningBanner(message: 'May not suit your health conditions: ${recipe.warnings.join(', ')}.'),
+              WarningBanner(message: 'May not suit you: ${recipe.warnings.join('; ')}.'),
+            ],
+            if (error != null) ...[
+              const SizedBox(height: 10),
+              Text('Could not load the full recipe: $error', style: TextStyle(fontSize: 12, color: kRed)),
             ],
             const SizedBox(height: 20),
             _Tabs(selected: _tab, onSelected: (i) => setState(() => _tab = i)),
             const SizedBox(height: 18),
+            if (loading) LinearProgressIndicator(color: kGreen, minHeight: 2),
             if (_tab == 0) ..._ingredients(recipe),
             if (_tab == 1) ..._instructions(recipe),
             if (_tab == 2) NutritionTable(nutrition: recipe.nutrition, title: 'Nutrition per serving'),
@@ -157,7 +192,7 @@ class _InfoBox extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(label, style: const TextStyle(fontSize: 9, color: kHint)),
+          Text(label, style: TextStyle(fontSize: 9, color: kHint)),
           Text(value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -179,7 +214,7 @@ class _Tabs extends StatelessWidget {
     const labels = ['Ingredients', 'Instructions', 'Nutrition'];
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0xFFEDEDED), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: pick(const Color(0xFFEDEDED), const Color(0xFF262626)), borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           for (int i = 0; i < labels.length; i++)
@@ -189,7 +224,7 @@ class _Tabs extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: selected == i ? Colors.white : Colors.transparent,
+                    color: selected == i ? pick(Colors.white, const Color(0xFF3D3D3D)) : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,

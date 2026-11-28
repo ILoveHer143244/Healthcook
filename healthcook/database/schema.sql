@@ -57,7 +57,9 @@ CREATE TABLE user_allergens (
   FOREIGN KEY (allergen_id) REFERENCES allergens(id)
 );
 CREATE TABLE user_preferences (
-  user_id INT NOT NULL, preference ENUM('vegetarian','vegan','gluten_free','dairy_free') NOT NULL,
+  user_id INT NOT NULL,
+  preference ENUM('vegetarian','vegan','lacto_vegetarian','ovo_vegetarian','pescatarian','gluten_free','dairy_free',
+                  'halal','low_carb','low_fat','low_sodium') NOT NULL,   -- the 11 diet options in the apps (rules: dietaryPreferences.service.js)
   PRIMARY KEY (user_id, preference),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -101,6 +103,7 @@ CREATE TABLE recipes (
 CREATE TABLE recipe_ingredients (
   recipe_id INT NOT NULL, ingredient_id INT NOT NULL,
   amount DECIMAL(10,2), unit VARCHAR(30), note VARCHAR(120),
+  position SMALLINT NULL,                  -- order shown in the recipe's ingredient list
   PRIMARY KEY (recipe_id, ingredient_id),
   FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
   FOREIGN KEY (ingredient_id) REFERENCES ingredients(id)
@@ -113,7 +116,7 @@ CREATE TABLE recipe_steps (
 CREATE TABLE recipe_nutrition (            -- per serving
   recipe_id INT PRIMARY KEY,
   calories DECIMAL(8,2), protein_g DECIMAL(8,2), carbs_g DECIMAL(8,2), fat_g DECIMAL(8,2),
-  saturated_fat_g DECIMAL(8,2), sodium_mg DECIMAL(8,2), sugar_g DECIMAL(8,2),
+  saturated_fat_g DECIMAL(8,2), sodium_mg DECIMAL(8,2), sugar_g DECIMAL(8,2), fiber_g DECIMAL(8,2),
   is_estimated TINYINT(1) DEFAULT 0,      -- 1 if computed from ingredients
   FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
 );
@@ -125,7 +128,8 @@ CREATE TABLE recipe_labels (                -- Heart-Friendly, Low-Sodium, Low-S
 
 -- ===== Meal planner =====
 CREATE TABLE meal_plans (
-  id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, week_start DATE NOT NULL,
+  id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, week_start DATE NOT NULL,   -- week_start = Monday
+  UNIQUE KEY one_plan_per_week (user_id, week_start),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 CREATE TABLE meal_plan_items (
