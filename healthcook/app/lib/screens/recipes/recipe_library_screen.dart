@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/responsive.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
 import '../../models/ingredient.dart';
 import '../../models/recipe.dart';
-import '../../services/dummy_data.dart';
 import '../../services/healthcook_api.dart';
 import '../../services/session.dart';
 import '../../widgets/app_image.dart';
@@ -14,7 +14,8 @@ import '../../widgets/recipe_card.dart';
 /// Figma "Recipe": search, filters, Popular Ingredients, and the recipe list.
 /// Tap an ingredient -> Ingredient Information. Tap a recipe -> Recipe detail.
 /// The recipes come from the backend with this user's warnings (GET /api/recipes); search and filters
-/// work on the phone. The Popular Ingredients are still sample data (no ingredient pages in the backend yet).
+/// work on the phone. The ingredients come from the backend too (GET /api/ingredients); "View All" opens the
+/// All Ingredients page.
 class RecipeLibraryScreen extends StatefulWidget {
   const RecipeLibraryScreen({super.key});
 
@@ -27,7 +28,7 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
   String? _foodType;
   String? _dietType;
   String? _sortBy;
-  bool _showAllIngredients = false;
+  late final Future<List<Ingredient>> _ingredients = HealthCookApi.instance.ingredients();
   late Future<List<Recipe>> _all;
   int _loadedFor = -1;
 
@@ -53,6 +54,26 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
     if (Session.instance.healthVersion != _loadedFor) setState(_load);
   }
 
+  /// Popular Ingredients: these first (sample data names and backend names), then others that have a description.
+  static const _popularNames = [
+    'spring onion',
+    'green onion / scallion',
+    'oil',
+    'cooking oil',
+    'baking powder',
+    'cabbage',
+    'onion',
+    'garlic',
+    'eggplant',
+    'bell pepper',
+  ];
+
+  static List<Ingredient> _popular(List<Ingredient> all, int count) {
+    final named = [for (final n in _popularNames) ...all.where((i) => i.name.toLowerCase() == n)];
+    final others = all.where((i) => !named.contains(i) && i.description.isNotEmpty);
+    return [...named, ...others].take(count).toList();
+  }
+
   /// "Low-Sodium" (computed label) and "Low Sodium" (filter) are the same thing.
   static String _norm(String s) => s.toLowerCase().replaceAll('-', ' ');
 
@@ -76,26 +97,26 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
       case 'Quickest':
         list.sort((a, b) => a.prepMinutes.compareTo(b.prepMinutes));
       default: // Best match: recipes that suit the user first
-        list.sort((a, b) => a.isFlagged == b.isFlagged ? b.matchPercent.compareTo(a.matchPercent) : (a.isFlagged ? 1 : -1));
+        list.sort(
+            (a, b) => a.isFlagged == b.isFlagged ? b.matchPercent.compareTo(a.matchPercent) : (a.isFlagged ? 1 : -1));
     }
     return list;
   }
 
   @override
   Widget build(BuildContext context) {
-    final popular = DummyData.ingredientsNamed(DummyData.popularIngredientNames);
-    final ingredients = _showAllIngredients ? DummyData.ingredients : popular.take(4).toList();
+    final wide = isWide(context); // web: 4 ingredients per row, recipes in a grid
 
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(gradient: kPageGradient),
         child: SafeArea(
           bottom: false,
-          child: ListView(
+          child: PageList(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             children: [
               Text('Recipe Library',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: kTextDark)),
+                  style: TextStyle(fontSize: wide ? 28 : 22, fontWeight: FontWeight.w700, color: kTextDark)),
               Text('Discover healthy recipes tailored to your Health Conditions and Allergies.',
                   style: TextStyle(fontSize: 12, color: kTextGrey)),
               const SizedBox(height: 14),
@@ -153,19 +174,29 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
               const SizedBox(height: 16),
               SectionHeader(
                 'Popular Ingredients',
-                actionLabel: _showAllIngredients ? 'Show Less' : 'View All',
-                onAction: () => setState(() => _showAllIngredients = !_showAllIngredients),
+                actionLabel: 'View All',
+                onAction: () => Navigator.pushNamed(context, Routes.ingredientList),
               ),
               const SizedBox(height: 8),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 20,
-                crossAxisSpacing: 40,
-                childAspectRatio: 1,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [for (final i in ingredients) IngredientTile(ingredient: i)],
+              FutureBuilder<List<Ingredient>>(
+                future: _ingredients,
+                builder: (context, snap) {
+                  if (snap.hasError) {
+                    return Text('Could not load the ingredients: ${snap.error}',
+                        style: TextStyle(color: kRed, fontSize: 12));
+                  }
+                  if (!snap.hasData) return const LoadingView(padding: 24);
+                  return GridView.count(
+                    crossAxisCount: wide ? 4 : 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 20,
+                    crossAxisSpacing: wide ? 28 : 40,
+                    childAspectRatio: wide ? 1.6 : 1,
+                    padding: EdgeInsets.symmetric(horizontal: wide ? 0 : 12),
+                    children: [for (final i in _popular(snap.data!, wide ? 8 : 4)) IngredientTile(ingredient: i)],
+                  );
+                },
               ),
               const SizedBox(height: 20),
               FutureBuilder<List<Recipe>>(
@@ -182,16 +213,18 @@ class _RecipeLibraryScreenState extends State<RecipeLibraryScreen> {
                         style: TextStyle(fontSize: 12, color: kTextDark),
                       ),
                       const SizedBox(height: 12),
-                      for (final r in recipes) ...[
-                        RecipeCard(
-                          recipe: r,
-                          showMatch: r.matchPercent > 0, // match % only exists after a scan
-                          showNutrition: true,
-                          showDot: true,
-                          onTap: () => Navigator.pushNamed(context, Routes.recipeDetail, arguments: r),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
+                      CardGrid(
+                        children: [
+                          for (final r in recipes)
+                            RecipeCard(
+                              recipe: r,
+                              showMatch: r.matchPercent > 0, // match % only exists after a scan
+                              showNutrition: true,
+                              showDot: true,
+                              onTap: () => Navigator.pushNamed(context, Routes.recipeDetail, arguments: r),
+                            ),
+                        ],
+                      ),
                     ],
                   );
                 },

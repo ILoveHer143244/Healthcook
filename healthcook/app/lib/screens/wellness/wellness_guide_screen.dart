@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_image.dart';
@@ -16,25 +17,30 @@ class WellnessGuideScreen extends StatelessWidget {
     // Later: the user's saved condition from their profile.
     const guide = DummyData.diabetes;
 
+    final wide = isWide(context); // web: the four organs in one row
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
           children: [
-            Text('${guide.name} Wellness Guide', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('${guide.name} Wellness Guide',
+                style: TextStyle(fontSize: wide ? 28 : 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(guide.guideSubtitle, style: TextStyle(fontSize: 15, color: kTextGrey)),
             const SizedBox(height: 18),
             Text('My Body & ${guide.name}', style: const TextStyle(fontSize: 18)),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
+            GridView(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: wide ? 4 : 2,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                childAspectRatio: 0.85,
+                mainAxisExtent: wide ? 210 : null, // web: same height at any window width
+              ),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 0.85,
               children: [
                 for (int i = 0; i < guide.organs.length; i++) _OrganCard(number: i + 1, organ: guide.organs[i]),
               ],
@@ -82,11 +88,13 @@ class _OrganCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text('$number. ${organ.name}',
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
           Expanded(
-            child: Text(organ.description,
-                overflow: TextOverflow.fade, style: TextStyle(fontSize: 11, color: kTextDark)),
+            child:
+                Text(organ.description, overflow: TextOverflow.fade, style: TextStyle(fontSize: 11, color: kTextDark)),
           ),
           Align(
             alignment: Alignment.centerRight,
@@ -140,7 +148,8 @@ class _CategoryCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: kLime, borderRadius: BorderRadius.circular(8)),
-                  child: Text('$dishes dishes', style: TextStyle(fontSize: 11, color: pick(const Color(0xFF2E7D32), const Color(0xFFCDEB9C)))),
+                  child: Text('$dishes dishes',
+                      style: TextStyle(fontSize: 11, color: pick(const Color(0xFF2E7D32), const Color(0xFFCDEB9C)))),
                 ),
               ],
             ),

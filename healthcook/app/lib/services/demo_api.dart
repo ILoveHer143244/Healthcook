@@ -1,4 +1,5 @@
 import '../core/week.dart';
+import '../models/ingredient.dart';
 import '../models/match_result.dart';
 import '../models/meal_plan.dart';
 import '../models/recipe.dart';
@@ -69,6 +70,34 @@ class DemoApi implements HealthCookApi {
 
   @override
   Future<Recipe> recipeDetail(Recipe recipe) async => DummyData.recipeNamed(recipe.name) ?? recipe;
+
+  @override
+  Future<List<Ingredient>> ingredients() async => DummyData.ingredients;
+
+  /// The sample recipes whose ingredients mention it.
+  @override
+  Future<Ingredient> ingredientDetail(Ingredient ingredient) async {
+    final word = ingredient.name.toLowerCase();
+    final ids = [
+      for (final r in DummyData.recipes)
+        if (r.ingredients.any((i) => i.toLowerCase().contains(word))) r.id
+    ];
+    return Ingredient(
+      name: ingredient.name,
+      image: ingredient.image,
+      per100g: ingredient.per100g,
+      description: ingredient.description,
+      category: ingredient.category,
+      allergens: ingredient.allergens,
+      tags: ingredient.tags,
+      guide: ingredient.guide,
+      storageTip: ingredient.storageTip,
+      diabeticTip: ingredient.diabeticTip,
+      benefits: ingredient.benefits,
+      nutritionNote: ingredient.nutritionNote,
+      recipeIds: ids,
+    );
+  }
 
   @override
   Future<MatchResult> match(List<String> ingredients) async {

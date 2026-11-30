@@ -24,3 +24,20 @@ test('computed labels are added to the recipes', () => {
   assert.ok(lechon.labels.includes('Low-Sugar')); // computed: 0 g sugar
   assert.ok(!lechon.labels.includes('Low-Sodium'));
 });
+
+test('every row of the nutrition table reaches an ingredient (except water and "zero")', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { parseCsv } = require('../src/utils/csv');
+  const dir = path.join(__dirname, '..', '..', 'database', 'seed');
+  const keys = parseCsv(fs.readFileSync(path.join(dir, 'ingredient_nutrition_per_100g.csv'), 'utf8')).map((r) => r.ingredient);
+  const used = new Set(parseCsv(fs.readFileSync(path.join(dir, 'ingredient_nutrition_map.csv'), 'utf8')).map((r) => r.nutrition_key));
+  assert.deepStrictEqual(keys.filter((k) => !used.has(k)), ['water', 'zero']);
+
+  const byName = new Map(loadSeed().ingredients.map((i) => [i.name, i]));
+  const pechay = byName.get('pechay');
+  assert.match(pechay.description, /pechay/);
+  assert.strictEqual(typeof pechay.nutrition.calories, 'number');
+  assert.deepStrictEqual(byName.get('peanuts (mani)').allergens, ['peanut']); // a new ingredient from the table
+  assert.strictEqual(byName.get('tilapia').description, null); // not in the table yet
+});

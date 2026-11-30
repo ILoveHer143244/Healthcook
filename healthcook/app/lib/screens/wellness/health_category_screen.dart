@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/recipe.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
@@ -19,14 +20,13 @@ class HealthCategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const guide = DummyData.diabetes;
-    final category =
-        ModalRoute.of(context)?.settings.arguments as HealthCategory? ?? guide.categories[1];
+    final category = ModalRoute.of(context)?.settings.arguments as HealthCategory? ?? guide.categories[1];
     final recipes = DummyData.recipesNamed(category.recipeNames);
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             const Align(alignment: Alignment.centerLeft, child: BackLink()),
@@ -51,21 +51,25 @@ class HealthCategoryScreen extends StatelessWidget {
               child: Text(category.intro, style: const TextStyle(fontSize: 15)),
             ),
             const SizedBox(height: 20),
-            // Side-scrolling row. Its height follows the tallest card, so there is no empty space.
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final r in recipes) ...[
-                      if (r != recipes.first) const SizedBox(width: 14),
-                      _MiniRecipeCard(recipe: r),
+            // Web: a grid of bigger cards (Figma). Phone: a side-scrolling row whose height follows the
+            // tallest card, so there is no empty space.
+            if (isWide(context))
+              CardGrid(minCardWidth: 220, children: [for (final r in recipes) _MiniRecipeCard(recipe: r, width: null)])
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final r in recipes) ...[
+                        if (r != recipes.first) const SizedBox(width: 14),
+                        _MiniRecipeCard(recipe: r),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
             const SizedBox(height: 20),
             const HealthRiskList(guide: guide),
             const SizedBox(height: 12),
@@ -81,8 +85,9 @@ class HealthCategoryScreen extends StatelessWidget {
 
 /// Small recipe card: photo with time and likes, "Safe & Healthy", rating, and nutrition.
 class _MiniRecipeCard extends StatelessWidget {
-  const _MiniRecipeCard({required this.recipe});
+  const _MiniRecipeCard({required this.recipe, this.width = 175});
   final Recipe recipe;
+  final double? width; // null: as wide as the grid cell (web)
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +104,7 @@ class _MiniRecipeCard extends StatelessWidget {
         );
 
     return SizedBox(
-      width: 175,
+      width: width,
       child: Material(
         color: kSurface,
         borderRadius: BorderRadius.circular(16),
@@ -118,7 +123,7 @@ class _MiniRecipeCard extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
                   child: Stack(
                     children: [
-                      AppImage(recipe.imagePath, height: 90, width: double.infinity),
+                      AppImage(recipe.imagePath, height: width == null ? 150 : 90, width: double.infinity),
                       Positioned(
                         top: 6,
                         right: 6,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_shell.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/detection.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_image.dart';
@@ -24,7 +25,8 @@ class DetectedIngredientsScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
+          maxWidth: 900,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             const Align(alignment: Alignment.centerLeft, child: BackLink()),
@@ -35,9 +37,10 @@ class DetectedIngredientsScreen extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const AppImage('assets/images/scan_sample.jpg', height: 240, width: double.infinity),
+                  AppImage('assets/images/scan_sample.jpg',
+                      height: isWide(context) ? 360 : 240, width: double.infinity),
                   Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: EdgeInsets.symmetric(vertical: 20, horizontal: isWide(context) ? 80 : 20),
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -133,7 +136,9 @@ class DetectionChipGrid extends StatelessWidget {
               Container(
                 width: chipWidth,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: pick(const Color(0xFFEDEDED), const Color(0xFF2A2A2A)), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(
+                    color: pick(const Color(0xFFEDEDED), const Color(0xFF2A2A2A)),
+                    borderRadius: BorderRadius.circular(6)),
                 child: Row(children: [
                   CircleAvatar(
                     radius: 4,

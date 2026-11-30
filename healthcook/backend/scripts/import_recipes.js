@@ -1,10 +1,11 @@
 // Loads database/seed/ into MySQL:  npm run seed
-//   allergens, conditions, condition_rules, ingredients (+ allergens), recipes (+ ingredients, steps, nutrition, labels)
+//   allergens, conditions, condition_rules, ingredients (+ allergens, description, nutrition per 100 g),
+//   recipes (+ ingredients, steps, nutrition, labels)
 // Safe to run again: existing rows are kept. A recipe whose name is already in the database is skipped.
 // Uses the connection settings in backend/.env (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME).
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const pool = require('../src/config/db');
-const { loadSeed } = require('./seedData');
+const { loadSeed, INGREDIENT_NUTRITION } = require('./seedData');
 
 async function main() {
   const seed = loadSeed();
@@ -39,12 +40,15 @@ async function main() {
       count.rules++;
     }
 
+    const nutrientColumns = Object.keys(INGREDIENT_NUTRITION);
     for (const i of seed.ingredients) {
+      const columns = ['name', 'category', 'input_mode', 'animal_source', 'yolo_class', 'description', 'nutrition_note',
+        ...nutrientColumns];
       await conn.query(
-        `INSERT INTO ingredients (name, category, input_mode, animal_source, yolo_class) VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE category = VALUES(category), input_mode = VALUES(input_mode),
-                                 animal_source = VALUES(animal_source), yolo_class = VALUES(yolo_class)`,
-        [i.name, i.category, i.input_mode, i.animal_source, i.yolo_class]
+        `INSERT INTO ingredients (${columns.join(', ')}) VALUES (?)
+         ON DUPLICATE KEY UPDATE ${columns.slice(1).map((c) => `${c} = VALUES(${c})`).join(', ')}`,
+        [[i.name, i.category, i.input_mode, i.animal_source, i.yolo_class, i.description, i.nutrition_note,
+          ...nutrientColumns.map((c) => i.nutrition?.[c] ?? null)]]
       );
       for (const a of i.allergens) {
         await conn.query(
@@ -108,7 +112,9 @@ async function main() {
 
 main().catch(async (err) => {
   console.error('Import failed:', err.message);
-  if (/Unknown column 'position'|Unknown column 'fiber_g'/.test(err.message)) {
+  if (/Unknown column '(description|nutrition_note|cholesterol_mg)'/.test(err.message)) {
+    console.error('Your database is from before ingredient descriptions. Run database/migrations/002_ingredient_descriptions.sql once, then try again.');
+  } else if (/Unknown column 'position'|Unknown column 'fiber_g'/.test(err.message)) {
     console.error('Your database is from the older schema. Run database/migrations/001_rules_backend.sql once, then try again.');
   }
   await pool.end().catch(() => {});

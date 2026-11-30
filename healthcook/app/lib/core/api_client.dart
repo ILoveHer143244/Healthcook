@@ -1,15 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// Talks to the Node.js backend (backend/). All screens go through services/healthcook_api.dart, not this file.
 ///
 /// Where the backend is:
 ///   Android emulator -> http://10.0.2.2:3000/api   (the default; 10.0.2.2 is your PC seen from the emulator)
+///   Browser (Chrome) -> http://localhost:3000/api  (the default when running with -d chrome)
 ///   Real phone       -> flutter run --dart-define=API_URL=http://<your PC's IP>:3000/api
 ///                       (phone and PC on the same Wi-Fi; allow Node.js through the Windows firewall)
 class ApiClient {
-  static const baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:3000/api');
+  static const _apiUrl = String.fromEnvironment('API_URL');
+  static final baseUrl =
+      _apiUrl.isNotEmpty ? _apiUrl : (kIsWeb ? 'http://localhost:3000/api' : 'http://10.0.2.2:3000/api');
   static const _timeout = Duration(seconds: 15);
 
   /// Set after login / register, cleared on log out.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_shell.dart';
+import '../../core/responsive.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
 import '../../models/recipe.dart';
@@ -54,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final conditions = Session.instance.health.conditions;
     final guide = conditions.contains(DummyData.diabetes.name) ? DummyData.diabetes : null;
     void openRecipe(Object recipe) => Navigator.pushNamed(context, Routes.recipeDetail, arguments: recipe);
+    final wide = isWide(context);
 
     return Scaffold(
       body: Container(
@@ -66,12 +68,17 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(_load);
               await _recipes.catchError((_) => <Recipe>[]);
             },
-            child: ListView(
+            child: PageList(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
               children: [
-                Text('Home', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: kTextDark)),
+                // Web (Figma): "Good Evening, Cris Banquil" / "Personalized for your Diabetes".
+                Text(wide ? _greeting() : 'Home',
+                    style: TextStyle(fontSize: wide ? 32 : 28, fontWeight: FontWeight.w600, color: kTextDark)),
                 const SizedBox(height: 4),
-                Text('Ready to cook something healthy and delicious?',
+                Text(
+                    wide && conditions.isNotEmpty
+                        ? 'Personalized for your ${conditions.join(', ')}'
+                        : 'Ready to cook something healthy and delicious?',
                     style: TextStyle(fontSize: 15, color: kTextGrey)),
                 const SizedBox(height: 16),
                 if (guide != null) ...[_ConditionCard(guide: guide), const SizedBox(height: 28)],
@@ -99,10 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Text('No quick recipes fit your health profile yet.',
                                 style: TextStyle(color: kTextGrey)),
                           ),
-                        for (final r in goodForYou) ...[
-                          RecipeCard(recipe: r, showTimeChip: true, onTap: () => openRecipe(r)),
-                          const SizedBox(height: 20),
-                        ],
+                        CardGrid(
+                          phoneGap: 20,
+                          children: [
+                            for (final r in goodForYou)
+                              RecipeCard(recipe: r, showTimeChip: true, onTap: () => openRecipe(r)),
+                          ],
+                        ),
                         SectionHeader(
                           'Featured Recipes',
                           actionLabel: 'View All',
@@ -135,15 +145,28 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  /// "Good Morning, Cris Banquil"
+  static String _greeting() {
+    final hour = DateTime.now().hour;
+    final part = hour < 12 ? 'Morning' : (hour < 18 ? 'Afternoon' : 'Evening');
+    final name = Session.instance.user?.fullName ?? '';
+    return name.isEmpty ? 'Good $part' : 'Good $part, $name';
+  }
 }
 
 /// The mint card with the user's condition, a tip, good foods and foods to avoid.
+/// On the website GOOD FOODS and AVOID THESE are side by side.
 class _ConditionCard extends StatelessWidget {
   const _ConditionCard({required this.guide});
   final ConditionGuide guide;
 
   @override
   Widget build(BuildContext context) {
+    final good =
+        _FoodList(title: 'GOOD FOODS', color: const Color(0xFF3DAA4F), foods: guide.goodFoods, condition: guide.name);
+    final avoid =
+        _FoodList(title: 'AVOID THESE', color: kRed, foods: guide.avoidFoods, condition: guide.name, isAvoid: true);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       decoration: BoxDecoration(
@@ -165,9 +188,20 @@ class _ConditionCard extends StatelessWidget {
             style: TextStyle(fontSize: 16, color: kTextDark),
           ),
           const SizedBox(height: 20),
-          _FoodList(title: 'GOOD FOODS', color: const Color(0xFF3DAA4F), foods: guide.goodFoods),
-          const SizedBox(height: 16),
-          _FoodList(title: 'AVOID THESE', color: kRed, foods: guide.avoidFoods, isAvoid: true),
+          if (isWide(context))
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: good),
+                const SizedBox(width: 40),
+                Expanded(child: avoid),
+              ],
+            )
+          else ...[
+            good,
+            const SizedBox(height: 16),
+            avoid,
+          ],
         ],
       ),
     );
@@ -175,17 +209,20 @@ class _ConditionCard extends StatelessWidget {
 }
 
 /// "GOOD FOODS" or "AVOID THESE" with three foods and a "See more" that shows the rest.
+/// Tapping a food opens its page: why it helps (or why to limit it) and the dishes to cook with it.
 class _FoodList extends StatefulWidget {
   const _FoodList({
     required this.title,
     required this.color,
     required this.foods,
+    required this.condition,
     this.isAvoid = false,
   });
 
   final String title;
   final Color color;
   final List<FoodTip> foods;
+  final String condition; // "Diabetes"
   final bool isAvoid;
 
   @override
@@ -205,21 +242,41 @@ class _FoodListState extends State<_FoodList> {
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: widget.color, letterSpacing: 0.3)),
         const SizedBox(height: 8),
         for (final f in shown)
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
               color: kSurface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: widget.isAvoid ? kRedSoft : kMintBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(f.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                Text(f.reason, style: TextStyle(fontSize: 12, color: kTextGrey)),
-              ],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  Routes.wellnessFood,
+                  arguments: (tip: f, condition: widget.condition, avoid: widget.isAvoid),
+                ),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: widget.isAvoid ? kRedSoft : kMintBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(f.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            Text(f.reason, style: TextStyle(fontSize: 12, color: kTextGrey)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, size: 20, color: kHint),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         if (widget.foods.length > 3)
@@ -241,48 +298,77 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      (AppTab.recipes, 'Browse Recipes', 'Explore Recipes', Icons.search, const Color(0xFFC8F2D6), const Color(0xFF3DAA4F)),
-      (AppTab.scan, 'Scan Food', 'AI recognition', Icons.camera_alt_outlined, const Color(0xFFCFE3FA), const Color(0xFF2F6FCB)),
-      (AppTab.mealPlan, 'Meal Plan', 'Weekly planning', Icons.lightbulb_outline, const Color(0xFFE3D2F7), const Color(0xFF7E57C2)),
+      (
+        AppTab.recipes,
+        'Browse Recipes',
+        'Explore Recipes',
+        Icons.search,
+        const Color(0xFFC8F2D6),
+        const Color(0xFF3DAA4F)
+      ),
+      (
+        AppTab.scan,
+        'Scan Food',
+        'AI recognition',
+        Icons.camera_alt_outlined,
+        const Color(0xFFCFE3FA),
+        const Color(0xFF2F6FCB)
+      ),
+      (
+        AppTab.mealPlan,
+        'Meal Plan',
+        'Weekly planning',
+        Icons.lightbulb_outline,
+        const Color(0xFFE3D2F7),
+        const Color(0xFF7E57C2)
+      ),
       (AppTab.wellness, 'Wellness', 'Track progress', Icons.trending_up, const Color(0xFFFAD0D0), kRed),
     ];
-    return GridView.count(
-      crossAxisCount: 2,
+    final wide = isWide(context); // web: the four in one row
+    return GridView(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: wide ? 4 : 2,
+        mainAxisSpacing: 24,
+        crossAxisSpacing: 28,
+        childAspectRatio: 1.1,
+        mainAxisExtent: wide ? 150 : null, // web: same height at any window width
+      ),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 24,
-      crossAxisSpacing: 28,
-      childAspectRatio: 1.1,
       children: [
-        for (final a in actions)
-          Material(
-            color: kSurface,
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => AppShell.goToTab(context, a.$1),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: kFieldBorder, width: 1.5),
-                ),
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircleAvatar(radius: 17, backgroundColor: a.$5, child: Icon(a.$4, size: 18, color: a.$6)),
-                    const SizedBox(height: 10),
-                    Text(a.$2,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: kTextDark)),
-                    const SizedBox(height: 4),
-                    Text(a.$3, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: kTextGrey)),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        for (final a in actions) _action(context, a, wide),
       ],
+    );
+  }
+
+  Widget _action(BuildContext context, (int, String, String, IconData, Color, Color) a, bool wide) {
+    final label = Text(a.$2,
+        textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: kTextDark));
+    return Material(
+      color: kSurface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => AppShell.goToTab(context, a.$1),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: kFieldBorder, width: 1.5),
+          ),
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(radius: 17, backgroundColor: a.$5, child: Icon(a.$4, size: 18, color: a.$6)),
+              const SizedBox(height: 10),
+              // Web: one line, made smaller when the tile is narrow.
+              if (wide) FittedBox(fit: BoxFit.scaleDown, child: label) else label,
+              const SizedBox(height: 4),
+              Text(a.$3, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: kTextGrey)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

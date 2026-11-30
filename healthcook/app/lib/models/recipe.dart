@@ -15,6 +15,7 @@ class Recipe {
   final int calories;
 
   // Extra details for the recipe screens. They have defaults so older code still works.
+  final String description; // a sentence or two about the dish (empty when there is none)
   final String image; // file name in assets/images/recipes/
   final String course; // Main dish, Breakfast, Snack, Soup, Dessert
   final int servings;
@@ -42,6 +43,7 @@ class Recipe {
     required this.calories,
     this.highIn = const [],
     this.alerts = const [],
+    this.description = '',
     this.image = '',
     this.course = 'Main dish',
     this.servings = 1,
@@ -72,6 +74,7 @@ class Recipe {
       warnings: [for (final w in warnings) w['text'] as String],
       highIn: _strings(j['highIn']),
       alerts: [for (final w in warnings) if (w['type'] != 'condition') w['text'] as String],
+      description: j['description'] as String? ?? '',
       difficulty: j['difficulty'] as String? ?? '',
       prepMinutes: (j['prepMinutes'] as num?)?.round() ?? 0,
       calories: value('calories').round(),

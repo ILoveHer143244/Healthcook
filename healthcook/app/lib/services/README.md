@@ -14,4 +14,5 @@ How the app gets its data:
 
 The app never calls the Flask ML service directly; the backend does.
 Backend address: core/api_client.dart (emulator default http://10.0.2.2:3000/api,
+browser default http://localhost:3000/api,
 a real phone: flutter run --dart-define=API_URL=http://<your PC's IP>:3000/api).

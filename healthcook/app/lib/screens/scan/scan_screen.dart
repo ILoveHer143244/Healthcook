@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../widgets/dashed_border.dart';
 import '../../widgets/pill_button.dart';
 
@@ -19,7 +20,8 @@ class ScanScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
+          maxWidth: 900,
           padding: const EdgeInsets.fromLTRB(20, 40, 20, 24),
           children: [
             Center(
@@ -36,7 +38,7 @@ class ScanScreen extends StatelessWidget {
             const SizedBox(height: 16),
             DashedBorderBox(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 40),
+                padding: EdgeInsets.fromLTRB(16, isWide(context) ? 56 : 32, 16, isWide(context) ? 64 : 40),
                 child: Column(
                   children: [
                     Icon(Icons.upload_outlined, size: 30, color: kHint),

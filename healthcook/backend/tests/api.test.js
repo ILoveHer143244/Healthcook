@@ -238,6 +238,35 @@ test('Recipe Detail: steps, ingredient allergens and warnings', async (t) => {
   assert.strictEqual((await api.call('GET', '/recipes/9999')).status, 404);
 });
 
+test('Ingredients: description, nutrition per 100 g, allergens and the recipes that use it', async (t) => {
+  const api = await startServer();
+  t.after(api.close);
+  assert.strictEqual((await api.call('GET', '/ingredients')).status, 401); // needs a login
+  await api.signUp();
+
+  const all = await api.call('GET', '/ingredients');
+  assert.strictEqual(all.status, 200);
+  assert.ok(all.body.count >= 200); // ingredients.csv + the ones from the nutrition table
+  const ampalaya = all.body.ingredients.find((i) => i.name === 'ampalaya (bitter gourd)');
+  assert.match(ampalaya.description, /^Bitter melon \(ampalaya\)/);
+  assert.strictEqual(ampalaya.per100g.calories, 17);
+  assert.match(ampalaya.nutritionNote, /verify/);
+
+  // Search looks in the name and the description; filters by category.
+  const found = await api.call('GET', '/ingredients?q=atsuete');
+  assert.deepStrictEqual(found.body.ingredients.map((i) => i.name), ['achuete (annatto seeds)']);
+  const seafood = await api.call('GET', '/ingredients?category=seafood');
+  assert.ok(seafood.body.ingredients.every((i) => i.category === 'seafood'));
+
+  const d = await api.call('GET', `/ingredients/${ampalaya.id}`);
+  assert.strictEqual(d.status, 200);
+  assert.deepStrictEqual(d.body.recipes.map((r) => r.name).sort(), ['Ampalaya with Eggs', 'Bitter Melon Scramble']);
+  const shrimpPaste = all.body.ingredients.find((i) => i.name === 'bagoong alamang (shrimp paste)');
+  assert.deepStrictEqual(shrimpPaste.allergens, ['crustacean']);
+  assert.strictEqual((await api.call('GET', '/ingredients/99999')).status, 404);
+  assert.strictEqual((await api.call('GET', '/ingredients/abc')).status, 400);
+});
+
 test('Meal Planner: auto-generate uses only safe recipes and keeps what the user planned', async (t) => {
   const api = await startServer();
   t.after(api.close);

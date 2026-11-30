@@ -1,4 +1,5 @@
 import '../core/api_client.dart';
+import '../models/ingredient.dart';
 import '../models/match_result.dart';
 import '../models/meal_plan.dart';
 import '../models/recipe.dart';
@@ -37,6 +38,13 @@ abstract class HealthCookApi {
   Future<List<Recipe>> recipes();
   Future<Recipe> recipeDetail(Recipe recipe);
   Future<MatchResult> match(List<String> ingredients);
+
+  // ---- Ingredients ----
+  /// Every ingredient: description, nutrition per 100 g, allergens.
+  Future<List<Ingredient>> ingredients();
+
+  /// One ingredient with the recipes that use it ([Ingredient.recipeIds]).
+  Future<Ingredient> ingredientDetail(Ingredient ingredient);
 
   // ---- Meal plan ----
   Future<WeekPlan> mealPlan(String weekStart);
@@ -123,6 +131,24 @@ class HttpHealthCookApi implements HealthCookApi {
     final same = all.where((r) => r.name.toLowerCase() == recipe.name.toLowerCase());
     if (same.isEmpty) return recipe; // not in the database: show what we have
     return Recipe.fromJson(_map(await ApiClient.get('/recipes/${same.first.id}')));
+  }
+
+  @override
+  Future<List<Ingredient>> ingredients() async {
+    final json = _map(await ApiClient.get('/ingredients'));
+    return [for (final i in json['ingredients'] as List) Ingredient.fromJson(_map(i))];
+  }
+
+  /// Ingredients opened from the sample data (scanner results) have no id: they are looked up by name.
+  @override
+  Future<Ingredient> ingredientDetail(Ingredient ingredient) async {
+    var id = ingredient.id;
+    if (id == null) {
+      final same = (await ingredients()).where((i) => i.name.toLowerCase() == ingredient.name.toLowerCase());
+      if (same.isEmpty) return ingredient; // not in the database: show what we have
+      id = same.first.id;
+    }
+    return Ingredient.fromJson(_map(await ApiClient.get('/ingredients/$id')));
   }
 
   @override

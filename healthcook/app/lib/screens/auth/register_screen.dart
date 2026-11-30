@@ -7,6 +7,7 @@ import '../../services/healthcook_api.dart';
 import '../../services/session.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/auth_footer.dart';
+import '../../widgets/auth_split.dart';
 import '../../widgets/load_state.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/rounded_text_field.dart';
@@ -147,30 +148,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (!didPop) setState(() => _step = 1);
       },
       child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const AppLogo(),
-                    const SizedBox(height: 16),
-                    _StepIndicator(step: _step, onStepOneTap: () => setState(() => _step = 1)),
-                    const SizedBox(height: 16),
-                    if (_step == 1) ..._accountFields() else ..._healthDataFields(),
-                    PrimaryButton(label: _busy ? 'Creating account...' : 'Continue', onPressed: _continue),
-                    const SizedBox(height: 16),
-                    const OrDivider(),
-                    const SizedBox(height: 10),
-                    const GoogleButton(),
-                    const SizedBox(height: 16),
-                    const SignInPrompt(),
-                    const SizedBox(height: 10),
-                    const TermsNotice(),
-                  ],
+        body: AuthSplit(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AppLogo(),
+                      const SizedBox(height: 16),
+                      _StepIndicator(step: _step, onStepOneTap: () => setState(() => _step = 1)),
+                      const SizedBox(height: 16),
+                      if (_step == 1) ..._accountFields() else ..._healthDataFields(),
+                      PrimaryButton(label: _busy ? 'Creating account...' : 'Continue', onPressed: _continue),
+                      const SizedBox(height: 16),
+                      const OrDivider(),
+                      const SizedBox(height: 10),
+                      const GoogleButton(),
+                      const SizedBox(height: 16),
+                      const SignInPrompt(),
+                      const SizedBox(height: 10),
+                      const TermsNotice(),
+                    ],
+                  ),
                 ),
               ),
             ),

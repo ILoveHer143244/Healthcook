@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/routes.dart';
@@ -23,7 +24,8 @@ class HealthCookApp extends StatelessWidget {
         return MaterialApp(
           title: 'HealthCook',
           theme: dark ? darkAppTheme : appTheme,
-          initialRoute: Routes.login,
+          // The website opens on the landing page, the phone app on Login.
+          initialRoute: kIsWeb ? Routes.landing : Routes.login,
           routes: Routes.table,
           // Status bar icons: dark on the light theme, light on the dark one.
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(

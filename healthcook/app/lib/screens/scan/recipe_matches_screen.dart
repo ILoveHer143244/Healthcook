@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/detection.dart';
 import '../../models/match_result.dart';
 import '../../services/dummy_data.dart';
@@ -45,7 +46,7 @@ class _RecipeMatchesScreenState extends State<RecipeMatchesScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             const Align(alignment: Alignment.centerLeft, child: BackLink()),
@@ -84,19 +85,19 @@ class _RecipeMatchesScreenState extends State<RecipeMatchesScreen> {
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Text('No safe recipe uses these ingredients yet.', style: TextStyle(color: kTextGrey)),
                       ),
-                    for (final r in result.recommended) ...[
-                      RecipeCard(recipe: r, showMatch: true, colorDifficulty: true, onTap: () => open(r)),
-                      const SizedBox(height: 16),
-                    ],
+                    CardGrid(children: [
+                      for (final r in result.recommended)
+                        RecipeCard(recipe: r, showMatch: true, colorDifficulty: true, onTap: () => open(r)),
+                    ]),
                     if (result.flagged.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text('May not suit your health conditions',
                           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: kRed)),
                       const SizedBox(height: 10),
-                      for (final r in result.flagged) ...[
-                        RecipeCard(recipe: r, showMatch: true, colorDifficulty: true, onTap: () => open(r)),
-                        const SizedBox(height: 16),
-                      ],
+                      CardGrid(children: [
+                        for (final r in result.flagged)
+                          RecipeCard(recipe: r, showMatch: true, colorDifficulty: true, onTap: () => open(r)),
+                      ]),
                     ],
                     if (result.unknownIngredients.isNotEmpty)
                       Padding(

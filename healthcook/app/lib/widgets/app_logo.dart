@@ -10,13 +10,16 @@ import '../core/app_colors.dart';
 /// [vertical] = true: big icon with "HEALTH COOK" under it (Login screen).
 /// [vertical] = false: small icon with "HEALTH COOK" beside it (Sign-up screens).
 class AppLogo extends StatelessWidget {
-  const AppLogo({super.key, this.vertical = false});
+  const AppLogo({super.key, this.vertical = false, this.iconSize});
 
   final bool vertical;
 
+  /// Size of the icon; null: 150 (vertical) or 60.
+  final double? iconSize;
+
   @override
   Widget build(BuildContext context) {
-    final iconSize = vertical ? 150.0 : 60.0;
+    final iconSize = this.iconSize ?? (vertical ? 150.0 : 60.0);
     final icon = Image.asset(
       'assets/images/logo.png',
       width: iconSize,
@@ -34,7 +37,7 @@ class AppLogo extends StatelessWidget {
       'HEALTH COOK',
       style: TextStyle(
         fontFamily: kBrandFont,
-        fontSize: vertical ? 18 : 20,
+        fontSize: vertical ? 18 : (this.iconSize == null ? 20 : 16),
         fontWeight: FontWeight.bold,
         color: pick(Colors.black, kTextDark),
       ),

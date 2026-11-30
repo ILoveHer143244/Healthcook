@@ -34,6 +34,17 @@ function createFakeRepos() {
   let nextItem = 1;
 
   const copy = (x) => JSON.parse(JSON.stringify(x));
+  const ingredientJson = (i) => ({
+    id: i.id,
+    name: i.name,
+    category: i.category,
+    inputMode: i.input_mode,
+    animalSource: i.animal_source,
+    description: i.description,
+    nutritionNote: i.nutrition_note,
+    allergens: [...i.allergens].sort(),
+    per100g: i.nutrition ? { ...i.nutrition } : null,
+  });
 
   return {
     _state: { users, consents, health, planItems, logs },
@@ -90,6 +101,17 @@ function createFakeRepos() {
       },
       async ingredientNamesByIds(ids) {
         return [...ingByName.values()].filter((i) => ids.includes(i.id)).map((i) => i.name);
+      },
+    },
+    ingredients: {
+      async listAll() {
+        return [...ingByName.values()].map(ingredientJson);
+      },
+      async getById(id) {
+        const i = [...ingByName.values()].find((x) => x.id === id);
+        if (!i) return null;
+        const used = recipes.filter((r) => r.ingredients.some((x) => x.id === id)).map((r) => ({ id: r.id, name: r.name }));
+        return { ...ingredientJson(i), recipes: used };
       },
     },
     mealPlans: {

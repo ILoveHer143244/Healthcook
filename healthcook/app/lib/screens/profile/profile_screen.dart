@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/app_shell.dart';
+import '../../core/responsive.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
 import '../../models/user_profile.dart';
@@ -22,7 +24,7 @@ typedef _Option = ({String name, String note});
 /// Loaded from and saved to the backend: Personal -> PUT /api/profile, the three health tabs ->
 /// PUT /api/profile/health on every tap (asking for the health data consent the first time).
 /// The Notification switches are only kept on the phone for now. Dark Mode is saved on the phone
-/// (services/appearance.dart); it is not shown in the browser.
+/// (services/appearance.dart), on the phone and on the website.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -214,28 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (choice != null) _gender.text = choice;
   }
 
-  Future<void> _logOut() async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need to log in again to use HealthCook.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: kRed),
-            child: const Text('Log Out'),
-          ),
-        ],
-      ),
-    );
-    if (yes == true && mounted) {
-      Session.instance.signOut();
-      // The root navigator, so the bottom navigation bar is closed too.
-      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(Routes.login, (_) => false);
-    }
-  }
+  Future<void> _logOut() => confirmLogOut(context);
 
   /// The health saves run one after the other, so quick taps cannot reach the backend out of order
   /// (the saved allergies must be exactly what the screen shows).
@@ -264,13 +245,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = isWide(context);
+    final tab = switch (_tab) {
+      0 => _personalTab(),
+      1 => _OptionCard(
+          key: const ValueKey('conditions'),
+          caption: 'Select your health condition',
+          options: _conditions,
+          selected: _selectedConditions,
+          onToggle: (name) => _toggle(_selectedConditions, name),
+        ),
+      2 => _OptionCard(
+          key: const ValueKey('allergies'),
+          caption: 'Select your food allergies',
+          options: _allergies,
+          selected: _selectedAllergies,
+          onToggle: (name) => _toggle(_selectedAllergies, name),
+        ),
+      3 => _OptionCard(
+          key: const ValueKey('diets'),
+          caption: 'Select your diet preference',
+          options: _diets,
+          selected: _selectedDiets,
+          onToggle: (name) => _toggle(_selectedDiets, name),
+        ),
+      _ => _notificationTab(),
+    };
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
+          maxWidth: 1000,
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
           children: [
-            const Text('Profile Settings', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text('Profile Settings', style: TextStyle(fontSize: wide ? 28 : 22, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text('Manage your account and preferences', style: TextStyle(fontSize: 12, color: kTextGrey)),
             const SizedBox(height: 16),
@@ -278,31 +286,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 14),
             _TabBar(tabs: _tabs, selected: _tab, onSelect: (i) => setState(() => _tab = i)),
             const SizedBox(height: 18),
-            switch (_tab) {
-              0 => _personalTab(),
-              1 => _OptionCard(
-                  key: const ValueKey('conditions'),
-                  caption: 'Select your health condition',
-                  options: _conditions,
-                  selected: _selectedConditions,
-                  onToggle: (name) => _toggle(_selectedConditions, name),
+            // Web (Figma): the open tab inside a big card.
+            if (wide)
+              Material(
+                color: kSurface,
+                shape: RoundedRectangleBorder(
+                  side: BorderSide(color: kTextGrey),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-              2 => _OptionCard(
-                  key: const ValueKey('allergies'),
-                  caption: 'Select your food allergies',
-                  options: _allergies,
-                  selected: _selectedAllergies,
-                  onToggle: (name) => _toggle(_selectedAllergies, name),
-                ),
-              3 => _OptionCard(
-                  key: const ValueKey('diets'),
-                  caption: 'Select your diet preference',
-                  options: _diets,
-                  selected: _selectedDiets,
-                  onToggle: (name) => _toggle(_selectedDiets, name),
-                ),
-              _ => _notificationTab(),
-            },
+                child: Padding(padding: const EdgeInsets.fromLTRB(32, 28, 32, 28), child: tab),
+              )
+            else
+              tab,
             if (Appearance.supported) ...[const SizedBox(height: 20), const _DarkModeCard()],
             const SizedBox(height: 20),
             Row(
@@ -374,7 +369,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           spacing: 10,
           runSpacing: 10,
           children: [
-            PillButton(label: 'Log Out', icon: Icons.logout, style: PillStyle.red, height: 34, onPressed: _logOut),
+            // On the website Log out is in the sidebar.
+            if (!isWide(context))
+              PillButton(label: 'Log Out', icon: Icons.logout, style: PillStyle.red, height: 34, onPressed: _logOut),
             PillButton(label: 'Cancel', style: PillStyle.outline, height: 34, onPressed: _cancel),
             PillButton(label: 'Save Changes', height: 34, onPressed: _save),
           ],
@@ -484,7 +481,7 @@ class _TabBar extends StatelessWidget {
                     child: Text(
                       tabs[i],
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: isWide(context) ? 15 : 11,
                         fontWeight: FontWeight.w600,
                         color: i == selected ? kGreenText : kTextDark,
                       ),
@@ -515,7 +512,8 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      CircleAvatar(radius: 14, backgroundColor: circleColor, child: Icon(icon, size: 18, color: iconColor ?? kGreenText)),
+      CircleAvatar(
+          radius: 14, backgroundColor: circleColor, child: Icon(icon, size: 18, color: iconColor ?? kGreenText)),
       const SizedBox(width: 10),
       Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
     ]);
@@ -562,13 +560,16 @@ class _OptionCardState extends State<_OptionCard> {
         children: [
           Text(widget.caption, style: TextStyle(fontSize: 15, color: kTextGrey)),
           const SizedBox(height: 14),
-          GridView.count(
-            crossAxisCount: 2,
+          GridView(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: isWide(context) ? 40 : 14,
+              childAspectRatio: 2.6,
+              mainAxisExtent: isWide(context) ? 60 : null, // web: wide tiles keep the same height
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            childAspectRatio: 2.6,
             children: [
               for (final o in shown)
                 _OptionTile(
@@ -615,7 +616,9 @@ class _OptionTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(option.name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
               Text(option.note,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: kTextGrey)),
             ],
@@ -645,7 +648,8 @@ class _DarkModeCard extends StatelessWidget {
             child: const Icon(Icons.dark_mode_outlined, size: 18, color: Color(0xFF7E57C2)),
           ),
           title: const Text('Dark Mode', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          subtitle: Text('Dark background, easier on the eyes at night', style: TextStyle(fontSize: 11, color: kTextGrey)),
+          subtitle:
+              Text('Dark background, easier on the eyes at night', style: TextStyle(fontSize: 11, color: kTextGrey)),
           value: Appearance.instance.isDark,
           onChanged: (on) => Appearance.instance.setDark(on),
           activeThumbColor: Colors.white,
@@ -690,8 +694,7 @@ class _LinkCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                    if (subtitle != null)
-                      Text(subtitle!, style: TextStyle(fontSize: 11, color: kTextGrey)),
+                    if (subtitle != null) Text(subtitle!, style: TextStyle(fontSize: 11, color: kTextGrey)),
                   ],
                 ),
               ),

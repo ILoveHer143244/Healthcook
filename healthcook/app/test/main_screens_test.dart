@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthcook/core/app_shell.dart';
 import 'package:healthcook/core/routes.dart';
 import 'package:healthcook/core/theme.dart';
+import 'package:healthcook/models/ingredient.dart';
+import 'package:healthcook/screens/recipes/cooking_mode_screen.dart';
 import 'package:healthcook/services/demo_api.dart';
 import 'package:healthcook/services/healthcook_api.dart';
 import 'package:healthcook/services/meal_plan_store.dart';
@@ -67,6 +69,124 @@ void main() {
     expect(find.text('Recipe Library'), findsOneWidget);
   });
 
+  testWidgets('Home foods: a good food leads to how to cook it, a food to avoid says why', (tester) async {
+    await openApp(tester);
+
+    await tapText(tester, 'Ampalaya (Bitter Melon)');
+    expect(find.text('Good for Diabetes'), findsOneWidget);
+    expect(find.text('Why it helps'), findsOneWidget);
+    expect(find.text('Lowers blood sugar naturally'), findsOneWidget);
+    expect(find.text('How to cook Ampalaya'), findsOneWidget);
+    expect(find.text('Bitter Melon Scramble'), findsOneWidget); // every recipe that uses it
+
+    await tapText(tester, 'Ampalaya with Eggs');
+    expect(find.textContaining('A classic Filipino home dish'), findsOneWidget); // the dish description
+    await tapText(tester, 'Instructions');
+    expect(find.textContaining('Slice the ampalaya'), findsOneWidget); // the cooking steps
+
+    await goBack(tester); // recipe -> food page
+    await goBack(tester); // food page -> Home
+    await tapText(tester, 'Lechon (Roasted Pork)');
+    expect(find.text('Limit this if you have Diabetes'), findsOneWidget);
+    expect(find.text('Why to limit it'), findsOneWidget);
+    expect(find.text('Dishes with Lechon'), findsOneWidget);
+    expect(find.text('Lechon'), findsWidgets);
+  });
+
+  test('An ingredient from the backend (GET /api/ingredients/:id)', () {
+    final i = Ingredient.fromJson({
+      'id': 13,
+      'name': 'ampalaya (bitter gourd)',
+      'category': 'vegetables',
+      'description': 'Bitter melon (ampalaya), a bumpy green vegetable with a bitter taste.',
+      'nutritionNote': 'approximate - verify against PhilFCT/USDA',
+      'allergens': <String>[],
+      'per100g': {
+        'calories': 17,
+        'protein_g': 1,
+        'carbs_g': 3.7,
+        'fat_g': 0.17,
+        'sugar_g': 1.95,
+        'sodium_mg': 5,
+        'fiber_g': 2.8
+      },
+      'recipes': [
+        {'id': 7, 'name': 'Ampalaya with Eggs'},
+      ],
+    });
+    expect(i.name, 'Ampalaya (bitter gourd)');
+    expect(i.imagePath, 'assets/images/ingredients/ampalaya_bitter_gourd.png');
+    expect(i.per100g!.calories, 17);
+    expect(i.isApproximate, isTrue);
+    expect(i.recipeIds, [7]);
+    expect(Ingredient.fromJson({'id': 1, 'name': 'tilapia', 'per100g': null}).per100g, isNull); // no data yet
+  });
+
+  test('Cooking mode finds the time in a step', () {
+    expect(CookingModeScreen.timeIn('Rub with salt, leave for 10 minutes, then rinse.'), const Duration(minutes: 10));
+    expect(CookingModeScreen.timeIn('Simmer for 8-10 mins.'), const Duration(minutes: 8)); // the shorter time
+    expect(CookingModeScreen.timeIn('Roast for 2 hours until crisp.'), const Duration(hours: 2));
+    expect(CookingModeScreen.timeIn('Rest 30 seconds.'), const Duration(seconds: 30));
+    expect(CookingModeScreen.timeIn('Season with pepper and serve.'), isNull);
+    expect(CookingModeScreen.clock(const Duration(minutes: 9, seconds: 57)), '09:57');
+    expect(CookingModeScreen.clock(const Duration(hours: 1, minutes: 30)), '1:30:00');
+  });
+
+  testWidgets('Start Cooking: ingredients checklist, steps with a timer, all done', (tester) async {
+    await openApp(tester);
+    await tapText(tester, 'Ampalaya (Bitter Melon)');
+    await tapText(tester, 'Ampalaya with Eggs');
+    await tapText(tester, 'Start Cooking');
+
+    // Full screen (no bottom bar), ingredients first.
+    expect(find.text('Before you start'), findsOneWidget);
+    expect(find.byType(BottomNavigationBar), findsNothing);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 of '), findsOneWidget);
+
+    await tester.tap(find.text('Start step 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 5'), findsOneWidget);
+    expect(find.textContaining('Start '), findsNothing); // no time in step 1, so no timer button
+    await tester.tap(find.text('Next step'));
+    await tester.pumpAndSettle();
+
+    // Step 2 says "leave for 10 minutes": a 10:00 timer that counts down.
+    await tester.tap(find.text('Start 10:00 timer'));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('09:57'), findsOneWidget);
+    await tester.tap(find.text('Pause'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('09:57'), findsOneWidget); // paused
+    await tester.tap(find.text('Resume'));
+    await tester.pump();
+
+    // On the next step the running timer is shown at the top.
+    await tester.tap(find.text('Next step'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Step 2 · 09:5'), findsOneWidget);
+
+    // Closing with a timer running asks first.
+    await tester.tap(find.byTooltip('Stop cooking'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stop cooking?'), findsOneWidget);
+    await tester.tap(find.text('Keep cooking'));
+    await tester.pumpAndSettle();
+
+    for (final label in ['Next step', 'Next step', 'Finish']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('All done – enjoy your meal!'), findsOneWidget);
+    await tester.tap(find.byTooltip('Stop cooking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ingredients List'), findsOneWidget); // back on the recipe
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
+  });
+
   testWidgets('Recipe Library: ingredient information and recipe detail tabs', (tester) async {
     await openApp(tester);
     await tapTab(tester, 'Recipe');
@@ -77,10 +197,24 @@ void main() {
     await scrollTo(tester, find.text('Percent Daily Values based on a 2,000 calories diet.'));
     await goBack(tester);
 
+    // View All: every ingredient, searchable, with its description.
     await tapText(tester, 'View All');
+    expect(find.text('All Ingredients'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ampalaya');
+    await tester.pumpAndSettle();
+    expect(find.text('1 ingredients'), findsOneWidget);
+    await tapText(tester, 'Ampalaya');
+    expect(find.textContaining('Bitter melon (ampalaya), a bumpy green vegetable'), findsOneWidget); // the description
+    await scrollTo(tester, find.text('Recipes with Ampalaya'));
+    await tapText(tester, 'Ampalaya with Eggs'); // a recipe that uses it
+    expect(find.text('Ingredients List'), findsOneWidget);
+    await goBack(tester);
+    await goBack(tester);
+    await goBack(tester);
+
     await tapText(tester, 'Lechon');
     expect(find.textContaining('May not suit you:'), findsOneWidget);
-    await tapText(tester, 'Start Cooking');
+    await tapText(tester, 'Instructions');
     expect(find.text('Instructions'), findsWidgets);
     await tapText(tester, 'Nutrition');
     expect(find.text('Nutrition per serving'), findsOneWidget);

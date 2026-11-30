@@ -3,6 +3,7 @@
   "recipes": [
     {
       "name": "Grilled Salmon with Asparagus",
+      "description": "Salmon seasoned with salt, pepper and calamansi juice, grilled with asparagus and topped with sliced red onion. Ready in about 20 minutes.",
       "category": "main dish",
       "difficulty": "medium",
       "prepMinutes": 20,
@@ -30,6 +31,7 @@
     },
     {
       "name": "Asian Chicken Lettuce Wraps",
+      "description": "Ground chicken sautéed with garlic, onion and carrot in a little low-sodium soy sauce, then spooned into crisp lettuce leaves. A light meal eaten by hand.",
       "category": "main dish",
       "difficulty": "easy",
       "prepMinutes": 20,
@@ -54,6 +56,7 @@
     },
     {
       "name": "Berry Protein Smoothie Bowl",
+      "description": "Berries, yogurt and banana blended until smooth, then topped with oats, chia seeds and fresh berries. A quick breakfast with no cooking.",
       "category": "breakfast",
       "difficulty": "easy",
       "prepMinutes": 10,
@@ -76,6 +79,7 @@
     },
     {
       "name": "Mediterranean Quinoa Bowl",
+      "description": "Cooked quinoa mixed with tomato, cucumber, onion and chickpeas, dressed with olive oil and lemon juice. Served cool as a filling bowl.",
       "category": "main dish",
       "difficulty": "easy",
       "prepMinutes": 20,
@@ -100,6 +104,7 @@
     },
     {
       "name": "Lechon",
+      "description": "Pork belly (liempo) stuffed with lemongrass, garlic and onion, rubbed with salt and roasted slowly until the skin is crisp. A Filipino party favorite.",
       "category": "main dish",
       "difficulty": "hard",
       "prepMinutes": 90,
@@ -123,6 +128,7 @@
     },
     {
       "name": "Bitter Melon Scramble",
+      "description": "Thin slices of ampalaya sautéed with garlic, onion and tomato, then scrambled with egg. A quick everyday dish ready in about 10 minutes.",
       "category": "main dish",
       "difficulty": "medium",
       "prepMinutes": 10,
@@ -147,6 +153,7 @@
     },
     {
       "name": "Ampalaya with Eggs",
+      "description": "Ampalaya (bitter gourd) cooked with tomato and beaten eggs, seasoned with salt and pepper. A classic Filipino home dish served with rice.",
       "category": "main dish",
       "difficulty": "medium",
       "prepMinutes": 20,
@@ -171,6 +178,7 @@
     },
     {
       "name": "Oatmeal Champorado",
+      "description": "A chocolate oat porridge made with oats, cocoa powder and low-fat milk, sweetened with brown sugar. A lighter take on the classic rice champorado.",
       "category": "breakfast",
       "difficulty": "easy",
       "prepMinutes": 15,
@@ -192,6 +200,7 @@
     },
     {
       "name": "Overnight Oats with Mango",
+      "description": "Oats and chia seeds soaked overnight in low-fat milk and topped with ripe mango. Ready to eat in the morning with no cooking.",
       "category": "breakfast",
       "difficulty": "easy",
       "prepMinutes": 10,

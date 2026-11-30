@@ -18,6 +18,7 @@ class DummyData {
     Recipe(
       id: 1,
       name: 'Grilled Salmon with Asparagus',
+      description: 'Salmon seasoned with salt, pepper and calamansi juice, grilled with asparagus and topped with sliced red onion. Ready in about 20 minutes.',
       image: 'grilled_salmon.jpg',
       matchPercent: 92,
       missing: [],
@@ -48,6 +49,7 @@ class DummyData {
     Recipe(
       id: 2,
       name: 'Asian Chicken Lettuce Wraps',
+      description: 'Ground chicken sautéed with garlic, onion and carrot in a little low-sodium soy sauce, then spooned into crisp lettuce leaves. A light meal eaten by hand.',
       image: 'chicken_lettuce_wraps.jpg',
       matchPercent: 88,
       missing: [],
@@ -77,6 +79,7 @@ class DummyData {
     Recipe(
       id: 3,
       name: 'Berry Protein Smoothie Bowl',
+      description: 'Berries, yogurt and banana blended until smooth, then topped with oats, chia seeds and fresh berries. A quick breakfast with no cooking.',
       image: 'berry_smoothie_bowl.jpg',
       course: 'Breakfast',
       matchPercent: 80,
@@ -106,6 +109,7 @@ class DummyData {
     Recipe(
       id: 4,
       name: 'Mediterranean Quinoa Bowl',
+      description: 'Cooked quinoa mixed with tomato, cucumber, onion and chickpeas, dressed with olive oil and lemon juice. Served cool as a filling bowl.',
       image: 'quinoa_bowl.jpg',
       matchPercent: 95,
       missing: [],
@@ -134,6 +138,7 @@ class DummyData {
     Recipe(
       id: 5,
       name: 'Lechon',
+      description: 'Pork belly (liempo) stuffed with lemongrass, garlic and onion, rubbed with salt and roasted slowly until the skin is crisp. A Filipino party favorite.',
       image: 'lechon.jpg',
       matchPercent: 67,
       missing: ['Whole pig', 'Lemongrass'],
@@ -163,6 +168,7 @@ class DummyData {
     Recipe(
       id: 6,
       name: 'Bitter Melon Scramble',
+      description: 'Thin slices of ampalaya sautéed with garlic, onion and tomato, then scrambled with egg. A quick everyday dish ready in about 10 minutes.',
       image: 'bitter_melon_scramble.jpg',
       matchPercent: 98,
       missing: [],
@@ -192,6 +198,7 @@ class DummyData {
     Recipe(
       id: 7,
       name: 'Ampalaya with Eggs',
+      description: 'Ampalaya (bitter gourd) cooked with tomato and beaten eggs, seasoned with salt and pepper. A classic Filipino home dish served with rice.',
       image: 'ampalaya_with_eggs.jpg',
       matchPercent: 96,
       missing: [],
@@ -222,6 +229,7 @@ class DummyData {
     Recipe(
       id: 8,
       name: 'Oatmeal Champorado',
+      description: 'A chocolate oat porridge made with oats, cocoa powder and low-fat milk, sweetened with brown sugar. A lighter take on the classic rice champorado.',
       image: 'oatmeal_champorado.jpg',
       course: 'Breakfast',
       matchPercent: 85,
@@ -251,6 +259,7 @@ class DummyData {
     Recipe(
       id: 9,
       name: 'Overnight Oats with Mango',
+      description: 'Oats and chia seeds soaked overnight in low-fat milk and topped with ripe mango. Ready to eat in the morning with no cooking.',
       image: 'overnight_oats_mango.jpg',
       course: 'Breakfast',
       matchPercent: 82,
@@ -298,6 +307,8 @@ class DummyData {
   static const List<Ingredient> ingredients = [
     Ingredient(
       name: 'Spring Onion',
+      description: 'Green onion or scallion (sibuyas na mura), a mild onion herb. Used in many recipes, such as Pancit Palabok and Pancit Malabon.',
+      category: 'vegetables',
       image: 'spring_onion.png',
       tags: ['Diabetic Friendly', 'Low Calorie', 'Blood Sugar Control', 'Anti-inflammatory'],
       guide: 'Green onion, spring onion, and scallions are all the same thing. You might find them named '
@@ -317,6 +328,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Oil',
+      description: 'Cooking oil (mantika), including vegetable, canola, olive and sesame oil. Used in many recipes, such as Pancit Canton and Pancit Palabok.',
+      category: 'sauces_condiments_liquids',
       image: 'oil.png',
       tags: ['Use Sparingly'],
       guide: 'Cooking oil adds flavor and helps cook food evenly, but it is very high in calories. '
@@ -326,6 +339,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Baking powder',
+      description: 'Baking powder, a leavening agent that makes batters rise. Used in Bibingka, Cheese Puto and Chicken Empanada. Very high in sodium.',
+      category: 'baking_desserts',
       image: 'baking_powder.png',
       tags: ['High Sodium'],
       guide: 'Baking powder makes batter rise. Only small amounts are used, but it is very high in sodium.',
@@ -334,6 +349,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Cabbage',
+      description: 'Cabbage (repolyo), a leafy vegetable. Used in many recipes, such as Pancit Canton and Pancit Bihon.',
+      category: 'vegetables',
       image: 'cabbage.png',
       tags: ['Diabetic Friendly', 'Low Calorie', 'High Fiber'],
       guide: 'Cabbage (repolyo) is cheap, filling and low in calories. It is used in nilaga, '
@@ -347,6 +364,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Onion',
+      description: 'Onion (sibuyas), red, white or yellow, used in most savory dishes. Used in many recipes, such as Pancit Canton and Pancit Bihon.',
+      category: 'vegetables',
       image: 'onion.png',
       tags: ['Low Calorie', 'Anti-inflammatory'],
       guide: 'Onion (sibuyas) is the base of most Filipino dishes, from adobo to sinigang.',
@@ -355,6 +374,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Garlic',
+      description: 'Garlic (bawang), cloves used to flavor almost every savory dish. Used in many recipes, such as Pancit Canton and Pancit Bihon.',
+      category: 'vegetables',
       image: 'garlic.png',
       tags: ['Heart-Friendly', 'Anti-inflammatory'],
       guide: 'Garlic (bawang) gives flavor without salt, which helps lower the sodium in a dish.',
@@ -363,6 +384,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Eggplant',
+      description: 'Eggplant (talong), a long purple vegetable. Used in Beef Kare-Kare, Eggplant Omelet and Shrimp Sinigang.',
+      category: 'vegetables',
       image: 'eggplant.png',
       tags: ['Diabetic Friendly', 'Low Calorie', 'High Fiber'],
       guide: 'Eggplant (talong) is used in tortang talong, pinakbet and ensalada.',
@@ -371,6 +394,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Bell pepper',
+      description: 'Green bell pepper (siling bell), a mild crunchy vegetable. Used in Pancit Cabagan, Pork Caldereta and Pork Mechado.',
+      category: 'vegetables',
       image: 'bell_pepper.png',
       tags: ['Low Calorie', 'Rich in Vitamin C'],
       guide: 'Bell peppers add color and sweetness to stir-fries, menudo and kaldereta.',
@@ -379,6 +404,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Ampalaya',
+      description: 'Bitter melon (ampalaya), a bumpy green vegetable with a bitter taste. Used in Pinakbet and Dinengdeng.',
+      category: 'vegetables',
       image: 'ampalaya.png',
       tags: ['Diabetic Friendly', 'Low Calorie', 'Blood Sugar Control'],
       guide: 'Ampalaya (bitter melon) is known in Filipino homes for helping manage blood sugar. '
@@ -389,6 +416,9 @@ class DummyData {
     ),
     Ingredient(
       name: 'Egg',
+      allergens: ['egg'],
+      description: 'Chicken egg (itlog), fresh or hard-boiled. Used in many recipes, such as Pancit Palabok and Pancit Malabon.',
+      category: 'dairy_eggs',
       image: 'egg.png',
       tags: ['High Protein'],
       guide: 'Eggs are an affordable source of protein and go well with vegetables like ampalaya.',
@@ -397,6 +427,8 @@ class DummyData {
     ),
     Ingredient(
       name: 'Tomato',
+      description: 'Tomato (kamatis), a juicy red fruit used as a vegetable. Used in many recipes, such as Squid Adobo and Pork Sinigang.',
+      category: 'vegetables',
       image: 'tomato.png',
       tags: ['Low Calorie', 'Rich in Lycopene'],
       guide: 'Tomato (kamatis) adds sourness and color to sinigang, sarsiado and ginisa dishes.',

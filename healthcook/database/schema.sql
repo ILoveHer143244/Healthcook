@@ -77,7 +77,10 @@ CREATE TABLE ingredients (
   -- nutrition per 100 g (PhilFCT / USDA)
   calories DECIMAL(8,2), protein_g DECIMAL(8,2), carbs_g DECIMAL(8,2), fat_g DECIMAL(8,2),
   saturated_fat_g DECIMAL(8,2), sodium_mg DECIMAL(8,2), sugar_g DECIMAL(8,2),
-  potassium_mg DECIMAL(8,2), phosphorus_mg DECIMAL(8,2)
+  potassium_mg DECIMAL(8,2), phosphorus_mg DECIMAL(8,2),
+  fiber_g DECIMAL(8,2), cholesterol_mg DECIMAL(8,2),
+  nutrition_note VARCHAR(120) NULL,       -- e.g. "approximate - verify against PhilFCT/USDA"
+  description TEXT NULL                   -- Ingredient Information page (seed: ingredient_nutrition_per_100g.csv)
 );
 CREATE TABLE ingredient_allergens (
   ingredient_id INT NOT NULL, allergen_id INT NOT NULL,

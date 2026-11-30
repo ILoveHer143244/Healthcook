@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/routes.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 
@@ -52,8 +53,8 @@ class HealthRiskList extends StatelessWidget {
           Icon(Icons.error_outline, color: kRed, size: 20),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('Common health risks (${guide.name}-Related Complication)',
-                style: const TextStyle(fontSize: 14)),
+            child:
+                Text('Common health risks (${guide.name}-Related Complication)', style: const TextStyle(fontSize: 14)),
           ),
         ]),
         const SizedBox(height: 10),
@@ -162,6 +163,8 @@ class _FoodChipGridState extends State<FoodChipGrid> {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
+            // Web: chips as wide as their name (Figma). Phone: three per row.
+            final wide = isWide(context);
             final width = (constraints.maxWidth - 2 * 14) / 3;
             return Wrap(
               spacing: 14,
@@ -169,7 +172,7 @@ class _FoodChipGridState extends State<FoodChipGrid> {
               children: [
                 for (final name in shown)
                   SizedBox(
-                    width: width,
+                    width: wide ? null : width,
                     height: 42,
                     child: Material(
                       color: kChipGreen,
@@ -183,13 +186,17 @@ class _FoodChipGridState extends State<FoodChipGrid> {
                                 arguments: widget.from == null ? food : (food: food, from: widget.from!));
                           }
                         },
-                        child: Center(
-                          child: Text(
-                            name,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: kChipGreenText),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: wide ? 20 : 0),
+                          child: Center(
+                            widthFactor: wide ? 1 : null,
+                            child: Text(
+                              name,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: wide ? 15 : 12, color: kChipGreenText),
+                            ),
                           ),
                         ),
                       ),

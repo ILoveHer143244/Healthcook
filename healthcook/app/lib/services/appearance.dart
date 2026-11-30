@@ -1,18 +1,18 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Dark mode on or off (Profile > Dark Mode). Saved on the phone, so it stays after the app is closed.
+/// Dark mode on or off (Profile > Dark Mode). Saved on the phone (or in the browser for the website),
+/// so it stays after the app is closed.
 ///
-/// Only the phone app has dark mode. In the browser (where the admin panel runs) the app always stays light.
+/// The admin panel always stays light (core/routes.dart gives its pages the light theme).
 class Appearance extends ChangeNotifier {
   Appearance._();
   static final Appearance instance = Appearance._();
 
   static const _key = 'dark_mode';
 
-  /// False in the browser: the switch is not shown there.
-  static bool get supported => !kIsWeb;
+  /// The phone app and the website both have it.
+  static bool get supported => true;
 
   bool _dark = false;
   bool get isDark => supported && _dark;

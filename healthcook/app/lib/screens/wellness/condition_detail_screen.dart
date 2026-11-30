@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
+import '../../core/responsive.dart';
 import '../../models/wellness.dart';
 import '../../services/dummy_data.dart';
 import '../../widgets/app_logo.dart';
@@ -21,10 +22,11 @@ class ConditionDetailScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
+        child: PageList(
+          maxWidth: 960,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            const AppLogo(),
+            if (!isWide(context)) const AppLogo(), // the web sidebar already shows it
             const Align(alignment: Alignment.centerLeft, child: BackLink(label: 'Back')),
             const SizedBox(height: 4),
             Text(risk.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
