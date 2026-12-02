@@ -5,6 +5,7 @@ import 'package:healthcook/main.dart';
 import 'package:healthcook/models/user_profile.dart';
 import 'package:healthcook/services/demo_api.dart';
 import 'package:healthcook/services/healthcook_api.dart';
+import 'package:healthcook/services/session.dart';
 
 /// Runs the test on a phone-sized screen (412 x 915) instead of the default 800 x 600.
 void usePhoneScreen(WidgetTester tester) {
@@ -20,7 +21,10 @@ Future<void> tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  setUp(() => HealthCookApi.instance = DemoApi()); // sample data, no server
+  setUp(() {
+    HealthCookApi.instance = DemoApi(); // sample data, no server
+    Session.instance.signOut(); // each test starts logged out (a logged-in user opens the app, not Login)
+  });
   testWidgets('App starts on the login screen', (WidgetTester tester) async {
     usePhoneScreen(tester);
     await tester.pumpWidget(const HealthCookApp());

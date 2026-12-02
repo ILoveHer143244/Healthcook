@@ -12,6 +12,7 @@ class RoundedTextField extends StatelessWidget {
     this.keyboardType,
     this.readOnly = false,
     this.onTap,
+    this.onSubmitted,
     this.suffixIcon,
   });
 
@@ -24,6 +25,9 @@ class RoundedTextField extends StatelessWidget {
   /// readOnly + onTap: the field opens a picker instead of the keyboard (Gender, Date of birth).
   final bool readOnly;
   final VoidCallback? onTap;
+
+  /// Enter on the keyboard (website) or the keyboard's done button (phone), e.g. to log in.
+  final VoidCallback? onSubmitted;
   final Widget? suffixIcon;
 
   @override
@@ -46,6 +50,8 @@ class RoundedTextField extends StatelessWidget {
           keyboardType: keyboardType,
           readOnly: readOnly,
           onTap: onTap,
+          textInputAction: onSubmitted == null ? null : TextInputAction.done,
+          onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(color: kHint),

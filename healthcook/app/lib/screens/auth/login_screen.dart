@@ -76,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         hint: 'Enter your password',
                         controller: _password,
                         obscureText: true,
+                        onSubmitted: _logIn,
                       ),
                       const SizedBox(height: 16),
                       PrimaryButton(label: _busy ? 'Logging in...' : 'Log in', onPressed: _logIn),

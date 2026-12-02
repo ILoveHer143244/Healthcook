@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/responsive.dart';
 import '../../core/routes.dart';
+import '../../services/session.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/app_logo.dart';
 
@@ -17,7 +18,10 @@ class LandingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void login() => Navigator.pushNamed(context, Routes.login);
+    // Logged in already (stay logged in): straight into the app.
+    void login() => Session.instance.user != null
+        ? Navigator.pushNamedAndRemoveUntil(context, Routes.shell, (_) => false)
+        : Navigator.pushNamed(context, Routes.login);
     void signUp() => Navigator.pushNamed(context, Routes.register);
     final wide = isWide(context);
 

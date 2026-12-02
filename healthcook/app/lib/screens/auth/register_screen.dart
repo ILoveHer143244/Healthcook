@@ -195,7 +195,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         RoundedTextField(label: 'Password', hint: 'At least 8 characters', controller: _password, obscureText: true),
         const SizedBox(height: 12),
         RoundedTextField(
-            label: 'Confirm password', hint: 'Confirm your password', controller: _confirm, obscureText: true),
+            label: 'Confirm password',
+            hint: 'Confirm your password',
+            controller: _confirm,
+            obscureText: true,
+            onSubmitted: _continue),
         const SizedBox(height: 16),
       ];
 
