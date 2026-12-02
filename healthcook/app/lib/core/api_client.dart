@@ -29,10 +29,31 @@ class ApiClient {
   static Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body);
   static Future<dynamic> delete(String path) => _send('DELETE', path);
 
+  /// A file the backend sends as it is (the profile photo). null when there is none (404).
+  static Future<Uint8List?> getBytes(String path) async {
+    final request = http.Request('GET', Uri.parse('$baseUrl$path'));
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    final res = await _receive(request);
+    if (res.statusCode == 404) return null;
+    if (res.statusCode < 200 || res.statusCode >= 300) _check(res); // throws with the backend's message
+    return res.bodyBytes;
+  }
+
+  /// Sends a file as form data (the profile photo) and returns the JSON answer.
+  static Future<dynamic> putFile(String path, String field, Uint8List bytes, String filename) async {
+    final request = http.MultipartRequest('PUT', Uri.parse('$baseUrl$path'))
+      ..files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    return _check(await _receive(request));
+  }
+
   static Future<dynamic> _send(String method, String path, [Object? body]) async {
     final request = http.Request(method, Uri.parse('$baseUrl$path'))..headers.addAll(headers);
     if (body != null) request.body = jsonEncode(body);
+    return _check(await _receive(request));
+  }
 
+  static Future<http.Response> _receive(http.BaseRequest request) async {
     final http.Response res;
     try {
       res = await http.Response.fromStream(await request.send().timeout(_timeout));
@@ -42,7 +63,11 @@ class ApiClient {
       // No connection: wrong address, backend not started, or no network.
       throw const ApiException('Cannot reach the HealthCook server. Is the backend running (npm run dev)?');
     }
+    return res;
+  }
 
+  /// The JSON of a good answer, or an [ApiException] with the backend's message.
+  static dynamic _check(http.Response res) {
     final data = res.body.isEmpty ? null : _decode(res.body);
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
     final message = data is Map && data['error'] is String ? data['error'] as String : 'Something went wrong (${res.statusCode}).';

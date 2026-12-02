@@ -26,6 +26,17 @@ CREATE TABLE consents (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Profile photo (Profile > Change photo). The app makes it small (512 px) before sending, so it fits here.
+-- version goes up on every new photo, so the apps know when to load it again.
+CREATE TABLE user_photos (
+  user_id INT PRIMARY KEY,
+  content_type VARCHAR(40) NOT NULL,     -- image/jpeg | image/png | image/webp
+  data MEDIUMBLOB NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- ===== Health profile =====
 CREATE TABLE conditions (
   id INT AUTO_INCREMENT PRIMARY KEY,

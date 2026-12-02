@@ -27,6 +27,9 @@ class UserProfile {
   final bool healthConsent;
   final HealthProfile health;
 
+  /// Profile photo: null = none; goes up on every new photo (GET /api/profile/photo).
+  final int? photoVersion;
+
   const UserProfile({
     required this.id,
     required this.fullName,
@@ -36,6 +39,7 @@ class UserProfile {
     this.sex,
     this.healthConsent = false,
     this.health = const HealthProfile(),
+    this.photoVersion,
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
@@ -47,6 +51,7 @@ class UserProfile {
         sex: j['sex'] as String?,
         healthConsent: j['healthConsent'] as bool? ?? false,
         health: j['health'] is Map ? HealthProfile.fromJson((j['health'] as Map).cast<String, dynamic>()) : const HealthProfile(),
+        photoVersion: (j['photoVersion'] as num?)?.toInt(),
       );
 
   UserProfile copyWith({String? fullName, String? email, int? birthYear, String? sex, bool? healthConsent, HealthProfile? health}) =>
@@ -59,6 +64,20 @@ class UserProfile {
         sex: sex ?? this.sex,
         healthConsent: healthConsent ?? this.healthConsent,
         health: health ?? this.health,
+        photoVersion: photoVersion,
+      );
+
+  /// The same profile with a new photo version (null = the photo was removed).
+  UserProfile withPhotoVersion(int? version) => UserProfile(
+        id: id,
+        fullName: fullName,
+        email: email,
+        role: role,
+        birthYear: birthYear,
+        sex: sex,
+        healthConsent: healthConsent,
+        health: health,
+        photoVersion: version,
       );
 
   /// "Cris Banquil" -> first "Cris", last "Banquil" (the Profile screen has two fields).

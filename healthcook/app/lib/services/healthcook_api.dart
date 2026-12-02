@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../core/api_client.dart';
 import '../models/ingredient.dart';
 import '../models/match_result.dart';
@@ -29,6 +31,11 @@ abstract class HealthCookApi {
   // ---- Profile ----
   Future<UserProfile> profile();
   Future<UserProfile> updatePersonal({String? fullName, String? email, int? birthYear, String? sex});
+
+  /// Profile photo: the picture (null = none), upload a new one (JPG/PNG/WebP), remove it.
+  Future<Uint8List?> profilePhoto();
+  Future<UserProfile> uploadProfilePhoto(Uint8List bytes, String filename);
+  Future<UserProfile> removeProfilePhoto();
 
   /// Throws ApiException with needsConsent when the user has not agreed to the health data consent.
   Future<HealthProfile> saveHealth({List<String>? conditions, List<String>? allergies, List<String>? preferences});
@@ -97,6 +104,16 @@ class HttpHealthCookApi implements HealthCookApi {
         if (birthYear != null) 'birthYear': birthYear,
         if (sex != null) 'sex': sex,
       })));
+
+  @override
+  Future<Uint8List?> profilePhoto() => ApiClient.getBytes('/profile/photo');
+
+  @override
+  Future<UserProfile> uploadProfilePhoto(Uint8List bytes, String filename) async =>
+      UserProfile.fromJson(_map(await ApiClient.putFile('/profile/photo', 'photo', bytes, filename)));
+
+  @override
+  Future<UserProfile> removeProfilePhoto() async => UserProfile.fromJson(_map(await ApiClient.delete('/profile/photo')));
 
   @override
   Future<HealthProfile> saveHealth({List<String>? conditions, List<String>? allergies, List<String>? preferences}) async {

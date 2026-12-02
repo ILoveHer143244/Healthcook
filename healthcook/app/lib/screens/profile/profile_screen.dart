@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../core/app_shell.dart';
 import '../../core/responsive.dart';
 import '../../core/routes.dart';
@@ -7,10 +8,10 @@ import '../../models/user_profile.dart';
 import '../../services/appearance.dart';
 import '../../services/healthcook_api.dart';
 import '../../services/session.dart';
-import '../../widgets/app_image.dart';
 import '../../widgets/health_consent.dart';
 import '../../widgets/load_state.dart';
 import '../../widgets/pill_button.dart';
+import '../../widgets/profile_photo.dart';
 import '../../widgets/rounded_text_field.dart';
 import '../../widgets/selection_card.dart';
 
@@ -200,23 +201,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
     FocusScope.of(context).unfocus();
   }
 
-  Future<void> _pickGender() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+  Future<void> _logOut() => confirmLogOut(context);
+
+  bool _photoBusy = false;
+
+  /// "Change photo": pick a photo from the album (phone) or a file (website) and save it to the backend.
+  /// When there is a photo already, a pop-up asks whether to choose a new one or remove it.
+  Future<void> _changePhoto() async {
+    if (_photoBusy) return;
+    final user = Session.instance.user;
+    if (user?.photoVersion != null) {
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          backgroundColor: kSurface,
+          title: const Text('Profile photo'),
           children: [
-            for (final g in const ['Male', 'Female', 'Prefer not to say'])
-              ListTile(title: Text(g), onTap: () => Navigator.pop(context, g)),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 'pick'),
+              child: const ListTile(leading: Icon(Icons.photo_library_outlined), title: Text('Choose from album')),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 'remove'),
+              child: ListTile(
+                leading: Icon(Icons.delete_outline, color: kRed),
+                title: Text('Remove photo', style: TextStyle(color: kRed)),
+              ),
+            ),
           ],
         ),
-      ),
-    );
-    if (choice != null) _gender.text = choice;
+      );
+      if (choice == null || !mounted) return;
+      if (choice == 'remove') return _photoAction(() => HealthCookApi.instance.removeProfilePhoto(), 'Photo removed.');
+    }
+
+    final XFile? file;
+    try {
+      // Made small before sending (512 px), so it uploads fast and fits in the database.
+      file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 512, maxHeight: 512, imageQuality: 85);
+    } catch (_) {
+      if (mounted) showMessage(context, 'Could not open your photos. Please allow HealthCook to see them and try again.');
+      return;
+    }
+    if (file == null || !mounted) return; // closed without choosing
+    final bytes = await file.readAsBytes();
+    await _photoAction(() async {
+      final updated = await HealthCookApi.instance.uploadProfilePhoto(bytes, file!.name);
+      ProfilePhoto.remember(updated, bytes);
+      return updated;
+    }, 'Photo saved.');
   }
 
-  Future<void> _logOut() => confirmLogOut(context);
+  Future<void> _photoAction(Future<UserProfile> Function() action, String done) async {
+    setState(() => _photoBusy = true);
+    try {
+      final updated = await action();
+      Session.instance.updateUser(updated);
+      if (mounted) showMessage(context, done);
+    } catch (e) {
+      if (mounted) showMessage(context, e);
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
 
   /// The health saves run one after the other, so quick taps cannot reach the backend out of order
   /// (the saved allergies must be exactly what the screen shows).
@@ -282,7 +329,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 2),
             Text('Manage your account and preferences', style: TextStyle(fontSize: 12, color: kTextGrey)),
             const SizedBox(height: 16),
-            _UserCard(name: '${_saved.first} ${_saved.last}'.trim(), email: _saved.email),
+            ListenableBuilder(
+              listenable: Session.instance, // the photo changes as soon as it is saved
+              builder: (context, _) => _UserCard(
+                name: '${_saved.first} ${_saved.last}'.trim(),
+                email: _saved.email,
+                user: Session.instance.user,
+                busy: _photoBusy,
+                onChangePhoto: _changePhoto,
+              ),
+            ),
             const SizedBox(height: 14),
             _TabBar(tabs: _tabs, selected: _tab, onSelect: (i) => setState(() => _tab = i)),
             const SizedBox(height: 18),
@@ -352,12 +408,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 14),
         pair(
-          RoundedTextField(
+          RoundedDropdownField(
             label: 'Gender',
             controller: _gender,
-            readOnly: true,
-            onTap: _pickGender,
-            suffixIcon: const Icon(Icons.keyboard_arrow_down),
+            options: const ['Male', 'Female', 'Prefer not to say'],
           ),
           const SizedBox(),
         ),
@@ -410,10 +464,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
 /// Photo, name and email at the top.
 /// Photo: assets/images/profile_avatar.jpg (later: the user's own photo).
+/// Photo, name and email. Tapping the photo (camera badge) or "Change photo" picks a new photo.
 class _UserCard extends StatelessWidget {
-  const _UserCard({required this.name, required this.email});
+  const _UserCard({
+    required this.name,
+    required this.email,
+    required this.user,
+    required this.busy,
+    required this.onChangePhoto,
+  });
   final String name;
   final String email;
+  final UserProfile? user;
+  final bool busy;
+  final VoidCallback onChangePhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +489,42 @@ class _UserCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const ClipOval(child: AppImage('assets/images/profile_avatar.jpg', width: 48, height: 48)),
+          Tooltip(
+            message: 'Change photo',
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: busy ? null : onChangePhoto,
+              child: SizedBox(
+                width: 60,
+                height: 60,
+                child: Stack(
+                  children: [
+                    ProfilePhoto(user: user, size: 56),
+                    if (busy)
+                      const Positioned.fill(
+                        right: 4,
+                        bottom: 4,
+                        child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2)),
+                      ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: kGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: kSurface, width: 2),
+                        ),
+                        child: const Icon(Icons.photo_camera, size: 13, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -436,6 +535,23 @@ class _UserCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 14, decoration: TextDecoration.underline)),
+                const SizedBox(height: 2),
+                InkWell(
+                  onTap: busy ? null : onChangePhoto,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.photo_library_outlined, size: 15, color: kGreenText),
+                        const SizedBox(width: 4),
+                        Text(busy ? 'Saving photo...' : 'Change photo',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: kGreenText)),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

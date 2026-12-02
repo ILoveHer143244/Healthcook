@@ -36,7 +36,10 @@ async function startServer(options = {}) {
     if (health) await call('PUT', '/profile/health', health);
     return r;
   };
-  return { call, signUp, repos, setToken: (t) => (token = t), close: () => server.close() };
+  // A request that is not JSON (e.g. a photo upload), still logged in.
+  const raw = (method, path, init = {}) =>
+    fetch(base + path, { method, ...init, headers: { ...(init.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  return { call, raw, signUp, repos, setToken: (t) => (token = t), close: () => server.close() };
 }
 
 const SCAN = ['Ampalaya', 'Egg', 'Tomato', 'Onion', 'Garlic']; // the app's sample scan
@@ -134,6 +137,58 @@ test('health profile uses the app words and needs consent', async (t) => {
   assert.strictEqual((await api.call('PUT', '/profile', { birthYear: 1800 })).status, 400);
   await api.call('POST', '/auth/register', { fullName: 'Other', email: 'taken@email.com', password: 'secret123' });
   assert.strictEqual((await api.call('PUT', '/profile', { email: 'taken@email.com' })).status, 409);
+});
+
+test('profile photo: upload from the album, show it, replace it', async (t) => {
+  const api = await startServer();
+  t.after(api.close);
+  await api.signUp();
+  assert.strictEqual((await api.call('GET', '/profile')).body.photoVersion, null);
+  assert.strictEqual((await api.raw('GET', '/profile/photo')).status, 404);
+
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+  const send = (bytes, name = 'me.png') => {
+    const form = new FormData();
+    form.append('photo', new Blob([bytes]), name);
+    return api.raw('PUT', '/profile/photo', { body: form });
+  };
+
+  const first = await send(png);
+  assert.strictEqual(first.status, 200);
+  assert.strictEqual((await first.json()).photoVersion, 1);
+  const got = await api.raw('GET', '/profile/photo');
+  assert.strictEqual(got.status, 200);
+  assert.strictEqual(got.headers.get('content-type'), 'image/png'); // from the bytes, not the file name
+  assert.deepStrictEqual(Buffer.from(await got.arrayBuffer()), png);
+
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
+  assert.strictEqual((await (await send(jpg, 'photo.png')).json()).photoVersion, 2);
+  assert.strictEqual((await api.raw('GET', '/profile/photo')).headers.get('content-type'), 'image/jpeg');
+
+  // Not a picture, too big, or nothing sent: refused, the old photo stays.
+  assert.strictEqual((await send(Buffer.from('<script>alert(1)</script>'), 'x.jpg')).status, 400);
+  assert.strictEqual((await send(Buffer.alloc(2 * 1024 * 1024 + 1, 0xff))).status, 413);
+  assert.strictEqual((await api.raw('PUT', '/profile/photo')).status, 400);
+  assert.strictEqual((await api.call('GET', '/profile')).body.photoVersion, 2);
+
+  // Only the owner sees it.
+  api.setToken(null);
+  assert.strictEqual((await api.raw('GET', '/profile/photo')).status, 401);
+  await api.signUp();
+  assert.strictEqual((await api.raw('GET', '/profile/photo')).status, 404);
+});
+
+test('profile photo: remove it', async (t) => {
+  const api = await startServer();
+  t.after(api.close);
+  await api.signUp();
+  const form = new FormData();
+  form.append('photo', new Blob([Buffer.from([0xff, 0xd8, 0xff, 0xdb])]), 'me.jpg');
+  await api.raw('PUT', '/profile/photo', { body: form });
+  const removed = await api.raw('DELETE', '/profile/photo');
+  assert.strictEqual(removed.status, 200);
+  assert.strictEqual((await removed.json()).photoVersion, null);
+  assert.strictEqual((await api.raw('GET', '/profile/photo')).status, 404);
 });
 
 test('scan match: the sample scan finds the ampalaya recipes at 100%', async (t) => {

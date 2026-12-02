@@ -79,34 +79,80 @@ class _MealPlannerScreenState extends State<MealPlannerScreen> {
     }
   }
 
-  /// Lists the recipes that suit this user (from the backend) to pick one.
+  /// A pop-up in the middle of the screen listing the recipes that suit this user (from the backend) to pick one.
   /// [day]: 0 = Monday ... 6 = Sunday; null = the picked date.
   Future<void> _addMeal(String mealType, {int? day}) async {
     final options = HealthCookApi.instance.recipes().then((all) => all.where((r) => !r.isFlagged).toList());
-    final recipe = await showModalBottomSheet<Recipe>(
+    final recipe = await showDialog<Recipe>(
       context: context,
-      builder: (context) => SafeArea(
-        child: FutureBuilder<List<Recipe>>(
-          future: options,
-          builder: (context, snap) => ListView(
-            shrinkWrap: true,
+      builder: (context) => Dialog(
+        backgroundColor: kSurface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 480, maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
-                child:
-                    Text('Add ${_label(mealType)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('Add ${_label(mealType)}',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: kTextDark)),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
               ),
-              if (snap.hasError)
-                Padding(padding: const EdgeInsets.all(16), child: Text(snap.error.toString()))
-              else if (!snap.hasData)
-                const LoadingView(padding: 24)
-              else
-                for (final r in snap.data!)
-                  ListTile(
-                    title: Text(r.name),
-                    subtitle: Text('${r.calories} cal'),
-                    onTap: () => Navigator.pop(context, r),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text('Only recipes that suit your health profile are listed.',
+                    style: TextStyle(fontSize: 12, color: kTextGrey)),
+              ),
+              const Divider(height: 1),
+              Flexible(
+                child: FutureBuilder<List<Recipe>>(
+                  future: options,
+                  builder: (context, snap) {
+                    if (snap.hasError) {
+                      return Padding(padding: const EdgeInsets.all(20), child: Text(snap.error.toString()));
+                    }
+                    if (!snap.hasData) return const LoadingView(padding: 24);
+                    final recipes = snap.data!;
+                    if (recipes.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text('No recipes to add yet.', style: TextStyle(color: kTextGrey)),
+                      );
+                    }
+                    return ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      children: [
+                        for (final r in recipes)
+                          ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(width: 44, height: 44, child: AppImage(r.imagePath, fit: BoxFit.cover)),
+                            ),
+                            title: Text(r.name, style: TextStyle(fontWeight: FontWeight.w600, color: kTextDark)),
+                            subtitle: Text('${r.calories} cal', style: TextStyle(color: kTextGrey)),
+                            trailing: Icon(Icons.add_circle_outline, color: kGreen),
+                            onTap: () => Navigator.pop(context, r),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ],
           ),
         ),

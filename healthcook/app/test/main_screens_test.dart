@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthcook/core/app_shell.dart';
@@ -9,6 +10,7 @@ import 'package:healthcook/services/demo_api.dart';
 import 'package:healthcook/services/healthcook_api.dart';
 import 'package:healthcook/services/meal_plan_store.dart';
 import 'package:healthcook/services/session.dart';
+import 'package:healthcook/widgets/profile_photo.dart';
 
 /// Opens the main app (bottom navigation) on a phone-sized screen, logged in on the demo data (no server).
 Future<void> openApp(WidgetTester tester) async {
@@ -252,7 +254,7 @@ void main() {
     await tester.tap(find.byTooltip('Remove').last);
     await tester.pumpAndSettle();
     await tapText(tester, 'Add Snack');
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Asian Chicken Lettuce Wraps')));
+    await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Asian Chicken Lettuce Wraps')));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Remove'), findsNWidgets(4));
   });
@@ -275,6 +277,32 @@ void main() {
 
     await tapText(tester, 'Oatmeal Champorado');
     expect(find.text('Ingredients List'), findsOneWidget);
+  });
+
+  testWidgets('Profile photo: the first letter without a photo, the photo after uploading, and remove it',
+      (tester) async {
+    await openApp(tester);
+    await tapTab(tester, 'Profile');
+    Finder inPhoto(Finder f) => find.descendant(of: find.byType(ProfilePhoto), matching: f);
+    expect(inPhoto(find.text('C')), findsOneWidget);
+    expect(find.text('Change photo'), findsOneWidget);
+
+    // A photo saved (as "Change photo" does after picking one from the album) -> shown on the card.
+    final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
+      8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 15, 4, 0, 9, 251, 3, 253, 227, 85,
+      242, 156, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+    Session.instance.updateUser(await HealthCookApi.instance.uploadProfilePhoto(png, 'me.png'));
+    await tester.pumpAndSettle();
+    expect(inPhoto(find.byType(Image)), findsOneWidget);
+
+    // With a photo: a pop-up to choose another one or remove it.
+    await tapText(tester, 'Change photo');
+    expect(find.text('Choose from album'), findsOneWidget);
+    await tapText(tester, 'Remove photo');
+    expect(find.text('Photo removed.'), findsOneWidget);
+    expect(inPhoto(find.byType(Image)), findsNothing);
+    expect(inPhoto(find.text('C')), findsOneWidget);
+    expect(Session.instance.user!.photoVersion, isNull);
   });
 
   testWidgets('Profile: tabs, save changes, privacy and log out', (tester) async {

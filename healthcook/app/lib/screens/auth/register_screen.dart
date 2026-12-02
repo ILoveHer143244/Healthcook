@@ -108,22 +108,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Future<void> _pickGender() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final g in const ['Male', 'Female', 'Prefer not to say'])
-              ListTile(title: Text(g), onTap: () => Navigator.pop(context, g)),
-          ],
-        ),
-      ),
-    );
-    if (choice != null) _genderController.text = choice;
-  }
-
   Future<void> _pickBirthDate() async {
     final now = DateTime.now();
     final date = await showDatePicker(
@@ -209,11 +193,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Row(
           children: [
             Expanded(
-              child: RoundedTextField(
+              child: RoundedDropdownField(
                 label: 'Gender',
                 controller: _genderController,
-                readOnly: true,
-                onTap: _pickGender,
+                options: const ['Male', 'Female', 'Prefer not to say'],
               ),
             ),
             const SizedBox(width: 20),

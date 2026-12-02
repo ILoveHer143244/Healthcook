@@ -29,6 +29,7 @@ function createFakeRepos() {
   const users = [];
   const consents = [];
   const health = new Map(); // userId -> { conditions, allergens, preferences }
+  const photos = new Map(); // userId -> { contentType, data, version }
   const planItems = []; // { id, userId, weekStart, recipeId, day, mealType, isEaten }
   const logs = [];
   let nextItem = 1;
@@ -57,7 +58,19 @@ function createFakeRepos() {
         const u = users.find((x) => x.id === id);
         if (!u) return null;
         const { passwordHash, ...rest } = u; // eslint-disable-line no-unused-vars
-        return rest;
+        const photo = photos.get(id);
+        return { ...rest, photoVersion: photo ? photo.version : null };
+      },
+      async getPhoto(userId) {
+        const p = photos.get(userId);
+        return p ? { contentType: p.contentType, data: p.data } : null;
+      },
+      async savePhoto(userId, contentType, data) {
+        const old = photos.get(userId);
+        photos.set(userId, { contentType, data, version: old ? old.version + 1 : 1 });
+      },
+      async deletePhoto(userId) {
+        photos.delete(userId);
       },
       async create({ fullName, email, passwordHash, birthYear = null, sex = null }) {
         const id = users.length + 1;

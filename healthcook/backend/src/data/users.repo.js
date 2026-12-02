@@ -12,12 +12,32 @@ module.exports = (pool) => ({
 
   async findById(id) {
     const [rows] = await pool.query(
-      `SELECT id, full_name AS fullName, email, role, status, birth_year AS birthYear, sex,
-              must_change_password AS mustChangePassword
-         FROM users WHERE id = ?`,
+      `SELECT u.id, u.full_name AS fullName, u.email, u.role, u.status, u.birth_year AS birthYear, u.sex,
+              u.must_change_password AS mustChangePassword, p.version AS photoVersion
+         FROM users u LEFT JOIN user_photos p ON p.user_id = u.id
+        WHERE u.id = ?`,
       [id]
     );
     return rows[0] ? { ...rows[0], mustChangePassword: Boolean(rows[0].mustChangePassword) } : null;
+  },
+
+  /** Profile photo: { contentType, data (Buffer) } or null. */
+  async getPhoto(userId) {
+    const [rows] = await pool.query('SELECT content_type AS contentType, data FROM user_photos WHERE user_id = ?', [userId]);
+    return rows[0] || null;
+  },
+
+  /** Saves (or replaces) the profile photo; the version goes up so the apps load the new one. */
+  async savePhoto(userId, contentType, data) {
+    await pool.query(
+      `INSERT INTO user_photos (user_id, content_type, data) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE content_type = VALUES(content_type), data = VALUES(data), version = version + 1`,
+      [userId, contentType, data]
+    );
+  },
+
+  async deletePhoto(userId) {
+    await pool.query('DELETE FROM user_photos WHERE user_id = ?', [userId]);
   },
 
   /** @returns the new user id */

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../core/week.dart';
 import '../models/ingredient.dart';
 import '../models/match_result.dart';
@@ -48,6 +50,23 @@ class DemoApi implements HealthCookApi {
   @override
   Future<UserProfile> updatePersonal({String? fullName, String? email, int? birthYear, String? sex}) async =>
       _user = _user.copyWith(fullName: fullName, email: email, birthYear: birthYear, sex: sex);
+
+  Uint8List? _photo;
+
+  @override
+  Future<Uint8List?> profilePhoto() async => _photo;
+
+  @override
+  Future<UserProfile> uploadProfilePhoto(Uint8List bytes, String filename) async {
+    _photo = bytes;
+    return _user = _user.withPhotoVersion((_user.photoVersion ?? 0) + 1);
+  }
+
+  @override
+  Future<UserProfile> removeProfilePhoto() async {
+    _photo = null;
+    return _user = _user.withPhotoVersion(null);
+  }
 
   @override
   Future<HealthProfile> saveHealth({List<String>? conditions, List<String>? allergies, List<String>? preferences}) async {
